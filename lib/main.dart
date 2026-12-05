@@ -39,6 +39,10 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: appTheme(),
+      // 달력·확인 버튼 같은 Flutter 기본 문구를 한국어로
+      locale: const Locale('ko'),
+      supportedLocales: const [Locale('ko')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: _buildHome(),
     );
   }

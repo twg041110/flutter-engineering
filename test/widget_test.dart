@@ -193,6 +193,19 @@ void stepFiveTests() {
     });
   });
 
+  testWidgets('날짜 칸을 누르면 한국어 달력이 뜬다', (tester) async {
+    savedData();
+    await openApp(tester);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('날짜 선택'), findsOneWidget);
+    expect(find.text('취소'), findsOneWidget);
+    expect(find.text('확인'), findsOneWidget);
+  });
+
   group('5단계 설정', () {
     testWidgets('기준일 줄에 7일이 보이고, 3일을 고르면 확인 창 후 저장된다', (tester) async {
       savedData();
