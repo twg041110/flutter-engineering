@@ -157,6 +157,14 @@ void main() {
       expect(parseAmount(''), null);
       expect(parseAmount('12a'), null);
     });
+
+    test('천 단위 쉼표: 0 · 1,000 · 150,000 · 100,000,000', () {
+      expect(formatNumber(0), '0');
+      expect(formatNumber(999), '999');
+      expect(formatNumber(1000), '1,000');
+      expect(formatNumber(150000), '150,000');
+      expect(formatNumber(100000000), '100,000,000');
+    });
   });
 
   group('월별 한도', () {
@@ -227,6 +235,24 @@ void main() {
       expect(validateCategoryName('가' * 10, defaultCategories), '가' * 10);
       expect(validateCategoryName('식비', defaultCategories), null);
       expect(validateCategoryName('  술  ', defaultCategories), '술');
+    });
+
+    test('새 카테고리는 id가 custom_ + 생성 시각이고, 이름 수정이 된다', () {
+      final c = newCategory('술', false, DateTime(2026, 11, 16, 9, 30));
+      expect(c.id, 'custom_${DateTime(2026, 11, 16, 9, 30).millisecondsSinceEpoch}');
+      expect(c.name, '술');
+      expect(c.isFixed, false);
+      expect(c.limits, isEmpty);
+      expect(canRename(c), true);
+    });
+
+    test('이름을 바꿔도 id·고정/변동·한도 기록은 그대로', () {
+      final c = setLimit(drink, '2026-11', 50000);
+      final renamed = renameCategory(c, '소주');
+      expect(renamed.name, '소주');
+      expect(renamed.id, 'custom_1');
+      expect(renamed.isFixed, false);
+      expect(limitFor(renamed, '2026-11'), 50000);
     });
   });
 

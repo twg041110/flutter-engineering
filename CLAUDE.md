@@ -313,6 +313,8 @@ lib/
     entry_form_screen.dart
     history_screen.dart
     settings_screen.dart
+    limits_screen.dart          // 설정 › 카테고리별 한도 (2026-12-05 추가)
+    category_manage_screen.dart // 설정 › 카테고리 관리 (2026-12-05 추가)
 test/
   budget_calc_test.dart
   storage_test.dart

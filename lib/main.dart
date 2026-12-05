@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
 import 'screens/common.dart';
+import 'screens/entry_form_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/settings_screen.dart';
 import 'storage.dart';
@@ -48,18 +49,38 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (data.baseDay == null) {
-      return OnboardingScreen(data: data, onDone: _update);
+      // 모든 데이터 지우기 후 다시 시작해도 홈 탭부터 보이게 한다
+      return OnboardingScreen(
+          data: data,
+          onDone: (d) {
+            _tab = 0;
+            _update(d);
+          });
     }
     return Scaffold(
       body: SafeArea(
         child: [
           const Center(child: Text('홈 화면은 6단계에서 만들어요')),
           const Center(child: Text('내역 화면은 7단계에서 만들어요')),
-          // 기준일이 바뀌면 이번 기간도 바뀌므로 설정 화면을 새로 만든다
-          SettingsScreen(
-              key: ValueKey(data.baseDay), data: data, onChanged: _update),
+          SettingsScreen(data: data, onChanged: _update),
         ][_tab],
       ),
+      // 홈·내역 오른쪽 아래 파란 + 버튼 → 입력 화면 (6-1)
+      floatingActionButton: _tab == 2
+          ? null
+          : Builder(
+              builder: (context) => FloatingActionButton(
+                backgroundColor: kPrimary,
+                foregroundColor: Colors.white,
+                shape: const CircleBorder(),
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) =>
+                            EntryFormScreen(data: data, onChanged: _update))),
+                child: const Icon(Icons.add),
+              ),
+            ),
       bottomNavigationBar: DecoratedBox(
         decoration:
             const BoxDecoration(border: Border(top: BorderSide(color: kLine))),

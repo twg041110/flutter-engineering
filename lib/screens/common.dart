@@ -8,6 +8,7 @@ import '../models.dart';
 const kText = Color(0xFF191B1F); // 기본 글자
 const kSubText = Color(0xFF6B7076); // 보조 글자
 const kLine = Color(0xFFEEF0F2); // 구분선·입력칸 테두리
+const kBoxBg = Color(0xFFF5F6F7); // 연한 박스 배경
 const kPrimary = Color(0xFF1E6FD9); // 주 색
 const kRedText = Color(0xFFC5221F); // 빨강 글자
 
@@ -25,6 +26,15 @@ ThemeData appTheme() => ThemeData(
       colorScheme: ColorScheme.fromSeed(
           seedColor: kPrimary, primary: kPrimary, surface: Colors.white),
       scaffoldBackgroundColor: Colors.white,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: kText,
+        centerTitle: false,
+        titleSpacing: 0,
+        titleTextStyle: TextStyle(
+            fontSize: 18, fontWeight: FontWeight.w700, color: kText),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         isDense: true,
         contentPadding:
@@ -151,6 +161,43 @@ class LimitField extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// 카테고리 이름 입력칸 (추가·이름 수정 창에서 같이 씀). 잘못된 이름이면 안내 문구
+class CategoryNameField extends StatelessWidget {
+  final TextEditingController controller;
+  final bool valid;
+  final VoidCallback onChanged;
+
+  const CategoryNameField({
+    super.key,
+    required this.controller,
+    required this.valid,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          key: const ValueKey('category_name'),
+          controller: controller,
+          autofocus: true,
+          onChanged: (_) => onChanged(),
+          decoration: const InputDecoration(hintText: '이름 (1~10자)'),
+        ),
+        if (!valid && controller.text.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text('1~10자, 다른 카테고리와 겹치지 않게 입력해 주세요',
+                style: TextStyle(fontSize: 12, color: kRedText)),
+          ),
+      ],
     );
   }
 }

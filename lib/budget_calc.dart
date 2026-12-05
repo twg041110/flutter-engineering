@@ -99,6 +99,11 @@ int? parseAmount(String input) {
   return n;
 }
 
+/// 천 단위 쉼표: 150000 → '150,000'
+String formatNumber(int n) => n
+    .toString()
+    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
 // ── 4-12 카테고리 추가·수정·삭제 ──
 
 /// 올바르면 앞뒤 공백을 뺀 이름, 아니면 null
@@ -108,6 +113,14 @@ String? validateCategoryName(String input, List<Category> categories) {
   if (categories.any((c) => c.name == name)) return null;
   return name;
 }
+
+/// 직접 추가하는 카테고리. id = 'custom_' + 생성 시각
+Category newCategory(String name, bool isFixed, DateTime now) => Category(
+    id: 'custom_${now.millisecondsSinceEpoch}', name: name, isFixed: isFixed);
+
+/// 이름만 바꾼 새 카테고리 (id·고정/변동·한도 기록은 그대로)
+Category renameCategory(Category c, String name) =>
+    Category(id: c.id, name: name, isFixed: c.isFixed, limits: c.limits);
 
 bool canRename(Category c) => c.id.startsWith('custom_');
 
