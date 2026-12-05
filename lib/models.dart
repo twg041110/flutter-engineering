@@ -13,6 +13,17 @@ class Category {
     required this.isFixed,
     this.limits = const {},
   });
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name': name, 'isFixed': isFixed, 'limits': limits};
+
+  factory Category.fromJson(Map<String, dynamic> json) => Category(
+        id: json['id'],
+        name: json['name'],
+        isFixed: json['isFixed'],
+        limits: (json['limits'] as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, v as int?)),
+      );
 }
 
 class Entry {
@@ -33,6 +44,26 @@ class Entry {
     this.memo,
     this.regret = false,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type.name, // 'expense' 또는 'income'
+        'amount': amount,
+        'date': date.toIso8601String().substring(0, 10), // '2026-11-10'
+        'categoryId': categoryId,
+        'memo': memo,
+        'regret': regret,
+      };
+
+  factory Entry.fromJson(Map<String, dynamic> json) => Entry(
+        id: json['id'],
+        type: EntryType.values.byName(json['type']),
+        amount: json['amount'],
+        date: DateTime.parse(json['date']),
+        categoryId: json['categoryId'],
+        memo: json['memo'],
+        regret: json['regret'],
+      );
 }
 
 class AppData {
@@ -45,4 +76,18 @@ class AppData {
     required this.categories,
     required this.entries,
   });
+
+  Map<String, dynamic> toJson() => {
+        'baseDay': baseDay,
+        'categories': [for (final c in categories) c.toJson()],
+        'entries': [for (final e in entries) e.toJson()],
+      };
+
+  factory AppData.fromJson(Map<String, dynamic> json) => AppData(
+        baseDay: json['baseDay'],
+        categories: [
+          for (final c in json['categories']) Category.fromJson(c),
+        ],
+        entries: [for (final e in json['entries']) Entry.fromJson(e)],
+      );
 }
