@@ -185,6 +185,15 @@ void main() {
       expect(limitFor(changed, '2026-10'), 300000);
     });
 
+    test('한도 입력: 빈칸 ✓(한도 없음) · 250000 ✓ · 0 ✗ · 1억 1원 ✗ · "12a" ✗', () {
+      expect(isValidLimitInput(''), true);
+      expect(isValidLimitInput('  '), true);
+      expect(isValidLimitInput('250000'), true);
+      expect(isValidLimitInput('0'), false);
+      expect(isValidLimitInput('100000001'), false);
+      expect(isValidLimitInput('12a'), false);
+    });
+
     test('11월에 빈칸으로 바꾸면 11월부터 한도 없음, 10월은 그대로', () {
       final changed = setLimit(food, '2026-11', null);
       expect(limitFor(changed, '2026-11'), null);

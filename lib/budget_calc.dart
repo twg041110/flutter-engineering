@@ -132,6 +132,10 @@ int? limitFor(Category c, String key) {
   return latest == null ? null : c.limits[latest];
 }
 
+/// 한도 입력칸 검사: 빈칸(한도 없음)이거나 올바른 금액이면 true
+bool isValidLimitInput(String input) =>
+    input.trim().isEmpty || parseAmount(input.trim()) != null;
+
 /// key 기간의 한도를 바꾼 새 카테고리 (같은 키는 덮어씀)
 Category setLimit(Category c, String key, int? limit) => Category(
       id: c.id,
