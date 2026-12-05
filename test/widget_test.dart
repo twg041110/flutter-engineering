@@ -28,7 +28,7 @@ void main() {
 
     await tester.tap(find.text('다음'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, '식비'), '300000');
+    await tester.enterText(find.byKey(const ValueKey('limit_food')), '300000');
     await tester.tap(find.text('시작하기'));
     await tester.pumpAndSettle();
 
@@ -60,7 +60,7 @@ void main() {
     expect(find.text('바꾼 한도는 ${period.start.month}월부터 적용돼요'), findsOneWidget);
     expect(find.text('300000'), findsOneWidget); // 지난 기간 한도가 이어져서 보임
 
-    final food = find.widgetWithText(TextField, '식비');
+    final food = find.byKey(const ValueKey('limit_food'));
     await tester.enterText(food, '0');
     await tester.pumpAndSettle();
     expect(find.text('1원 ~ 1억 원 사이로 입력해 주세요'), findsOneWidget);

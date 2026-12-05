@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../budget_calc.dart';
 import '../models.dart';
-import 'limit_field.dart';
+import 'common.dart';
 
 /// 설정 화면 (6-6): 기준일 변경, 카테고리별 한도 변경(이번 기간부터 적용)
 class SettingsScreen extends StatefulWidget {
@@ -47,32 +47,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       children: [
-        Text('설정', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            const Expanded(child: Text('한 달이 시작되는 날')),
-            DropdownButton<int>(
-              value: widget.data.baseDay,
-              items: [
-                for (var d = 1; d <= 28; d++)
-                  DropdownMenuItem(value: d, child: Text('$d일')),
-              ],
-              onChanged: (d) => widget.onChanged(AppData(
-                  baseDay: d,
-                  categories: widget.data.categories,
-                  entries: widget.data.entries)),
-            ),
-          ],
-        ),
-        const Divider(height: 32, color: Color(0xFFEEF0F2)),
-        Text('카테고리별 한 달 한도', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text('바꾼 한도는 ${_period.start.month}월부터 적용돼요',
-            style: const TextStyle(color: Color(0xFF6B7076), fontSize: 13)),
+        const Text('설정', style: kTitleStyle),
+        const SizedBox(height: 24),
+        const Text('한 달이 시작되는 날', style: kLabelStyle),
         const SizedBox(height: 8),
+        BaseDayDropdown(
+          value: widget.data.baseDay!,
+          onChanged: (d) => widget.onChanged(AppData(
+              baseDay: d,
+              categories: widget.data.categories,
+              entries: widget.data.entries)),
+        ),
+        const SizedBox(height: 32),
+        const Text('카테고리별 한 달 한도',
+            style: TextStyle(
+                fontSize: 17, fontWeight: FontWeight.w700, color: kText)),
+        const SizedBox(height: 4),
+        Text('바꾼 한도는 ${_period.start.month}월부터 적용돼요', style: kLabelStyle),
+        const SizedBox(height: 12),
         for (var i = 0; i < _controllers.length; i++)
           LimitField(
             category: widget.data.categories[i],

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../budget_calc.dart';
 import '../models.dart';
-import 'limit_field.dart';
+import 'common.dart';
 
 /// 첫 실행 화면 (6-2): ① 기준일 → ② 카테고리별 한도 → 시작하기
 class OnboardingScreen extends StatefulWidget {
@@ -51,16 +51,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 32, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: _step == 0 ? _baseDayStep() : _limitStep()),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _step == 0
                     ? () => setState(() => _step = 1)
                     : (allValid ? _start : null),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 child: Text(_step == 0 ? '다음' : '시작하기'),
               ),
             ],
@@ -74,19 +74,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('한 달이 시작되는 날을 골라 주세요',
-            style: Theme.of(context).textTheme.headlineSmall),
+        const Text('한 달이 시작되는 날을 골라 주세요', style: kTitleStyle),
         const SizedBox(height: 8),
         const Text('월급날이나 용돈 받는 날로 하면 편해요. 1~28일 중에서 고를 수 있어요.',
-            style: TextStyle(color: Color(0xFF6B7076))),
-        const SizedBox(height: 24),
-        DropdownButton<int>(
+            style: TextStyle(fontSize: 14, color: kSubText)),
+        const SizedBox(height: 28),
+        const Text('기준일', style: kLabelStyle),
+        const SizedBox(height: 8),
+        BaseDayDropdown(
           value: _baseDay,
-          items: [
-            for (var d = 1; d <= 28; d++)
-              DropdownMenuItem(value: d, child: Text('$d일')),
-          ],
-          onChanged: (d) => setState(() => _baseDay = d!),
+          onChanged: (d) => setState(() => _baseDay = d),
         ),
       ],
     );
@@ -95,11 +92,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _limitStep() {
     return ListView(
       children: [
-        Text('카테고리별 한 달 한도', style: Theme.of(context).textTheme.headlineSmall),
+        const Text('카테고리별 한 달 한도', style: kTitleStyle),
         const SizedBox(height: 8),
         const Text('전부 비워도 돼요. 설정에서 언제든 바꿀 수 있어요.',
-            style: TextStyle(color: Color(0xFF6B7076))),
-        const SizedBox(height: 12),
+            style: TextStyle(fontSize: 14, color: kSubText)),
+        const SizedBox(height: 20),
         for (var i = 0; i < _controllers.length; i++)
           LimitField(
             category: widget.data.categories[i],

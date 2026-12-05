@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
+import 'screens/common.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/settings_screen.dart';
 import 'storage.dart';
@@ -36,10 +37,7 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF1E6FD9),
-        scaffoldBackgroundColor: Colors.white,
-      ),
+      theme: appTheme(),
       home: _buildHome(),
     );
   }
@@ -62,15 +60,19 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
               key: ValueKey(data.baseDay), data: data, onChanged: _update),
         ][_tab],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
-          NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined), label: '내역'),
-          NavigationDestination(icon: Icon(Icons.settings_outlined), label: '설정'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration:
+            const BoxDecoration(border: Border(top: BorderSide(color: kLine))),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_rounded), label: '홈'),
+            NavigationDestination(icon: Icon(Icons.notes_rounded), label: '내역'),
+            NavigationDestination(
+                icon: Icon(Icons.settings_outlined), label: '설정'),
+          ],
+        ),
       ),
     );
   }
