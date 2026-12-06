@@ -11,7 +11,11 @@ class SettingsScreen extends StatelessWidget {
   final AppData data;
   final ValueChanged<AppData> onChanged;
 
-  const SettingsScreen({super.key, required this.data, required this.onChanged});
+  const SettingsScreen({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
 
   Future<void> _pickBaseDay(BuildContext context) async {
     final day = await showModalBottomSheet<int>(
@@ -31,26 +35,48 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (day == null || day == data.baseDay || !context.mounted) return;
-    final ok = await _confirm(context, '기준일을 바꿀까요?',
-        '기준일을 바꾸면 기록이 새 기간으로 다시 묶여요', '바꾸기');
+    final ok = await _confirm(
+      context,
+      '기준일을 바꿀까요?',
+      '기준일을 바꾸면 기록이 새 기간으로 다시 묶여요',
+      '바꾸기',
+    );
     if (ok) {
-      onChanged(AppData(
-          baseDay: day, categories: data.categories, entries: data.entries));
+      onChanged(
+        AppData(
+          baseDay: day,
+          categories: data.categories,
+          entries: data.entries,
+        ),
+      );
     }
   }
 
   Future<void> _reset(BuildContext context) async {
-    final ok = await _confirm(context, '모든 데이터를 지울까요?',
-        '모든 기록과 설정이 지워져요. 되돌릴 수 없어요', '지우기');
+    final ok = await _confirm(
+      context,
+      '모든 데이터를 지울까요?',
+      '모든 기록과 설정이 지워져요. 되돌릴 수 없어요',
+      '지우기',
+    );
     // 첫 실행 전 상태로 저장 → 앱이 첫 실행 화면을 보여 준다
     if (ok) {
-      onChanged(const AppData(
-          baseDay: null, categories: defaultCategories, entries: []));
+      onChanged(
+        const AppData(
+          baseDay: null,
+          categories: defaultCategories,
+          entries: [],
+        ),
+      );
     }
   }
 
   Future<bool> _confirm(
-      BuildContext context, String title, String message, String action) async {
+    BuildContext context,
+    String title,
+    String message,
+    String action,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -59,11 +85,13 @@ class SettingsScreen extends StatelessWidget {
         content: Text(message),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(action)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(action),
+          ),
         ],
       ),
     );
@@ -83,46 +111,67 @@ class SettingsScreen extends StatelessWidget {
           child: Text('설정', style: kTitleStyle),
         ),
         _section('가계부'),
-        _row('한 달이 시작되는 날',
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('${data.baseDay}일',
-                  style: const TextStyle(fontSize: 15, color: kSubText)),
+        _row(
+          '한 달이 시작되는 날',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${data.baseDay}일',
+                style: const TextStyle(fontSize: 15, color: kSubText),
+              ),
               chevron,
-            ]),
-            onTap: () => _pickBaseDay(context)),
-        _row('카테고리별 한도',
-            trailing: chevron,
-            onTap: () => _open(
-                context, LimitsScreen(data: data, onChanged: onChanged))),
-        _row('카테고리 관리',
-            trailing: chevron,
-            onTap: () => _open(context,
-                CategoryManageScreen(data: data, onChanged: onChanged))),
+            ],
+          ),
+          onTap: () => _pickBaseDay(context),
+        ),
+        _row(
+          '카테고리별 한도',
+          trailing: chevron,
+          onTap: () =>
+              _open(context, LimitsScreen(data: data, onChanged: onChanged)),
+        ),
+        _row(
+          '카테고리 관리',
+          trailing: chevron,
+          onTap: () => _open(
+            context,
+            CategoryManageScreen(data: data, onChanged: onChanged),
+          ),
+        ),
         _section('데이터'),
         _row('모든 데이터 지우기', color: kRedText, onTap: () => _reset(context)),
         _section('앱 정보'),
-        _row('버전',
-            trailing: const Text('1.0.0',
-                style: TextStyle(fontSize: 15, color: kSubText))),
+        _row(
+          '버전',
+          trailing: const Text(
+            '1.0.0',
+            style: TextStyle(fontSize: 15, color: kSubText),
+          ),
+        ),
       ],
     );
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
-        child: Text(title, style: kLabelStyle),
-      );
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
+    child: Text(title, style: kLabelStyle),
+  );
 
-  Widget _row(String title,
-          {Widget? trailing, VoidCallback? onTap, Color color = kText}) =>
-      DecoratedBox(
-        decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: kLine))),
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-          title: Text(title, style: TextStyle(fontSize: 16, color: color)),
-          trailing: trailing,
-          onTap: onTap,
-        ),
-      );
+  Widget _row(
+    String title, {
+    Widget? trailing,
+    VoidCallback? onTap,
+    Color color = kText,
+  }) => DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: kLine)),
+    ),
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      title: Text(title, style: TextStyle(fontSize: 16, color: color)),
+      trailing: trailing,
+      onTap: onTap,
+    ),
+  );
 }

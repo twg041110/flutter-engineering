@@ -5,35 +5,38 @@ import 'package:regret_budget/models.dart';
 
 DateTime d(int y, int m, int day) => DateTime(y, m, day);
 
-Entry expense(String categoryId, int amount, DateTime date,
-        {bool regret = false}) =>
-    Entry(
-      id: 'e',
-      type: EntryType.expense,
-      amount: amount,
-      date: date,
-      categoryId: categoryId,
-      regret: regret,
-    );
+Entry expense(
+  String categoryId,
+  int amount,
+  DateTime date, {
+  bool regret = false,
+}) => Entry(
+  id: 'e',
+  type: EntryType.expense,
+  amount: amount,
+  date: date,
+  categoryId: categoryId,
+  regret: regret,
+);
 
 Entry income(int amount, DateTime date, {bool regret = false}) => Entry(
-      id: 'i',
-      type: EntryType.income,
-      amount: amount,
-      date: date,
-      regret: regret,
-    );
+  id: 'i',
+  type: EntryType.income,
+  amount: amount,
+  date: date,
+  regret: regret,
+);
 
 /// 9장 "화면 확인" 예시 데이터 (기준일 7일, 11월 기간)
 List<Entry> sample({bool chickenRegret = true}) => [
-      income(1200000, d(2026, 11, 7)),
-      expense('rent', 500000, d(2026, 11, 7)),
-      expense('food', 28000, d(2026, 11, 10), regret: chickenRegret), // 치킨
-      expense('food', 17000, d(2026, 11, 12), regret: true), // 편의점 야식
-      expense('food', 105000, d(2026, 11, 15)),
-      expense('cafe', 24000, d(2026, 11, 9)),
-      expense('transport', 18000, d(2026, 11, 16)),
-    ];
+  income(1200000, d(2026, 11, 7)),
+  expense('rent', 500000, d(2026, 11, 7)),
+  expense('food', 28000, d(2026, 11, 10), regret: chickenRegret), // 치킨
+  expense('food', 17000, d(2026, 11, 12), regret: true), // 편의점 야식
+  expense('food', 105000, d(2026, 11, 15)),
+  expense('cafe', 24000, d(2026, 11, 9)),
+  expense('transport', 18000, d(2026, 11, 16)),
+];
 
 void main() {
   final today = d(2026, 11, 16);
@@ -240,7 +243,10 @@ void main() {
 
     test('새 카테고리는 id가 custom_ + 생성 시각이고, 이름 수정이 된다', () {
       final c = newCategory('술', false, DateTime(2026, 11, 16, 9, 30));
-      expect(c.id, 'custom_${DateTime(2026, 11, 16, 9, 30).millisecondsSinceEpoch}');
+      expect(
+        c.id,
+        'custom_${DateTime(2026, 11, 16, 9, 30).millisecondsSinceEpoch}',
+      );
       expect(c.name, '술');
       expect(c.isFixed, false);
       expect(c.limits, isEmpty);
@@ -274,14 +280,16 @@ void main() {
           c.id == 'food'
               ? setLimit(c, '2026-11', 300000)
               : c.id == 'shopping'
-                  ? setLimit(c, '2026-11', 100000) // 한도만 있고 지출 없음
-                  : c.id == 'hobby'
-                      ? setLimit(c, '2026-12', 50000) // 다음 기간부터 한도
-                      : c,
+              ? setLimit(c, '2026-11', 100000) // 한도만 있고 지출 없음
+              : c.id == 'hobby'
+              ? setLimit(c, '2026-12', 50000) // 다음 기간부터 한도
+              : c,
       ];
       final shown = budgetCategories(categories, sample(), periodFor(7, today));
-      expect([for (final c in shown) c.id],
-          ['food', 'cafe', 'transport', 'shopping', 'rent']);
+      expect(
+        [for (final c in shown) c.id],
+        ['food', 'cafe', 'transport', 'shopping', 'rent'],
+      );
     });
 
     test('막대 비율: 절반 0.5, 한도 초과는 1까지만, 0원은 0', () {
@@ -292,15 +300,20 @@ void main() {
   });
 
   group('내역 화면', () {
-    Entry e(String id, int amount, DateTime date,
-            {EntryType type = EntryType.expense, bool regret = false}) =>
-        Entry(
-            id: id,
-            type: type,
-            amount: amount,
-            date: date,
-            categoryId: type == EntryType.expense ? 'food' : null,
-            regret: regret);
+    Entry e(
+      String id,
+      int amount,
+      DateTime date, {
+      EntryType type = EntryType.expense,
+      bool regret = false,
+    }) => Entry(
+      id: id,
+      type: type,
+      amount: amount,
+      date: date,
+      categoryId: type == EntryType.expense ? 'food' : null,
+      regret: regret,
+    );
     final list = [
       e('a', 1200000, d(2026, 11, 7), type: EntryType.income),
       e('b', 28000, d(2026, 11, 16)),
@@ -318,7 +331,11 @@ void main() {
 
     test('날짜별 묶기: 그 기간만, 최근 날짜 먼저, 같은 날은 나중에 넣은 기록이 위', () {
       final groups = groupByDate(list, periodFor(7, today));
-      expect(groups.keys.toList(), [d(2026, 11, 16), d(2026, 11, 15), d(2026, 11, 7)]);
+      expect(groups.keys.toList(), [
+        d(2026, 11, 16),
+        d(2026, 11, 15),
+        d(2026, 11, 7),
+      ]);
       expect([for (final x in groups[d(2026, 11, 16)]!) x.id], ['c', 'b']);
     });
 
@@ -334,7 +351,9 @@ void main() {
       final p = periodFor(7, today);
       expect(expenseTotal(removeEntry(list, 'b'), p), 18500);
       final edited = replaceEntry(
-          list, e('d', 20000, d(2026, 11, 15), regret: true)); // 같은 id
+        list,
+        e('d', 20000, d(2026, 11, 15), regret: true),
+      ); // 같은 id
       expect(edited.length, list.length);
       expect(regretTotal(edited, p), 20000);
     });
@@ -353,7 +372,10 @@ void main() {
     });
 
     test('수입 기록은 후회 합계에 들어가지 않는다', () {
-      final entries = [...sample(), income(50000, d(2026, 11, 8), regret: true)];
+      final entries = [
+        ...sample(),
+        income(50000, d(2026, 11, 8), regret: true),
+      ];
       expect(regretTotal(entries, p), 45000);
     });
   });

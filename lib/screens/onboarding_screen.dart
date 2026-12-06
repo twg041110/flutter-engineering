@@ -19,7 +19,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _step = 0; // 0: 기준일, 1: 한도
   int _baseDay = 1;
   late final List<TextEditingController> _controllers = List.generate(
-      widget.data.categories.length, (_) => TextEditingController());
+    widget.data.categories.length,
+    (_) => TextEditingController(),
+  );
 
   @override
   void dispose() {
@@ -36,13 +38,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       for (var i = 0; i < _controllers.length; i++)
         _controllers[i].text.trim().isEmpty
             ? widget.data.categories[i]
-            : setLimit(widget.data.categories[i], key,
-                parseAmount(_controllers[i].text.trim())),
+            : setLimit(
+                widget.data.categories[i],
+                key,
+                parseAmount(_controllers[i].text.trim()),
+              ),
     ];
-    widget.onDone(AppData(
+    widget.onDone(
+      AppData(
         baseDay: _baseDay,
         categories: categories,
-        entries: widget.data.entries));
+        entries: widget.data.entries,
+      ),
+    );
   }
 
   @override
@@ -76,8 +84,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         const Text('한 달이 시작되는 날을 골라 주세요', style: kTitleStyle),
         const SizedBox(height: 8),
-        const Text('월급날이나 용돈 받는 날로 하면 편해요. 1~28일 중에서 고를 수 있어요.',
-            style: TextStyle(fontSize: 14, color: kSubText)),
+        const Text(
+          '월급날이나 용돈 받는 날로 하면 편해요. 1~28일 중에서 고를 수 있어요.',
+          style: TextStyle(fontSize: 14, color: kSubText),
+        ),
         const SizedBox(height: 28),
         const Text('기준일', style: kLabelStyle),
         const SizedBox(height: 8),
@@ -94,8 +104,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         const Text('카테고리별 한 달 한도', style: kTitleStyle),
         const SizedBox(height: 8),
-        const Text('전부 비워도 돼요. 설정에서 언제든 바꿀 수 있어요.',
-            style: TextStyle(fontSize: 14, color: kSubText)),
+        const Text(
+          '전부 비워도 돼요. 설정에서 언제든 바꿀 수 있어요.',
+          style: TextStyle(fontSize: 14, color: kSubText),
+        ),
         const SizedBox(height: 20),
         for (var i = 0; i < _controllers.length; i++)
           LimitField(

@@ -20,8 +20,13 @@ class HistoryScreen extends StatelessWidget {
     required this.onPeriodChanged,
   });
 
-  void _setEntries(List<Entry> entries) => onChanged(AppData(
-      baseDay: data.baseDay, categories: data.categories, entries: entries));
+  void _setEntries(List<Entry> entries) => onChanged(
+    AppData(
+      baseDay: data.baseDay,
+      categories: data.categories,
+      entries: entries,
+    ),
+  );
 
   Future<void> _delete(BuildContext context, Entry e) async {
     final ok = await showDialog<bool>(
@@ -31,12 +36,14 @@ class HistoryScreen extends StatelessWidget {
         title: const Text('이 기록을 삭제할까요?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
           TextButton(
-              style: TextButton.styleFrom(foregroundColor: kRedText),
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('삭제')),
+            style: TextButton.styleFrom(foregroundColor: kRedText),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('삭제'),
+          ),
         ],
       ),
     );
@@ -44,10 +51,12 @@ class HistoryScreen extends StatelessWidget {
   }
 
   void _edit(BuildContext context, Entry e) => Navigator.push(
-      context,
-      MaterialPageRoute(
-          builder: (_) =>
-              EntryFormScreen(data: data, onChanged: onChanged, entry: e)));
+    context,
+    MaterialPageRoute(
+      builder: (_) =>
+          EntryFormScreen(data: data, onChanged: onChanged, entry: e),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -62,10 +71,11 @@ class HistoryScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 8, 96), // 아래는 + 버튼 자리
       children: [
         PeriodHeader(
-            title: '내역',
-            periods: periods,
-            index: periodIndex,
-            onChanged: onPeriodChanged),
+          title: '내역',
+          periods: periods,
+          index: periodIndex,
+          onChanged: onPeriodChanged,
+        ),
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Column(
@@ -81,15 +91,24 @@ class HistoryScreen extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 40),
                   child: Center(
-                      child: Text('이 기간에 기록이 없어요',
-                          style: TextStyle(fontSize: 14, color: kSubText))),
+                    child: Text(
+                      '이 기간에 기록이 없어요',
+                      style: TextStyle(fontSize: 14, color: kSubText),
+                    ),
+                  ),
                 ),
-              for (final MapEntry(key: day, value: entries) in groups.entries) ...[
+              for (final MapEntry(key: day, value: entries)
+                  in groups.entries) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 24, bottom: 4),
-                  child: Text(dayLabel(day, today),
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600, color: kSubText)),
+                  child: Text(
+                    dayLabel(day, today),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: kSubText,
+                    ),
+                  ),
                 ),
                 for (final e in entries)
                   _EntryRow(
@@ -142,20 +161,26 @@ class _EntryRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(memo ?? category,
-                      style: const TextStyle(fontSize: 15, color: kText)),
+                  Text(
+                    memo ?? category,
+                    style: const TextStyle(fontSize: 15, color: kText),
+                  ),
                   const SizedBox(height: 2),
-                  Text(category,
-                      style: const TextStyle(fontSize: 12, color: kSubText)),
+                  Text(
+                    category,
+                    style: const TextStyle(fontSize: 12, color: kSubText),
+                  ),
                 ],
               ),
             ),
             Text(
-                '${income ? '+' : '-'}${formatNumber(entry.amount)}원',
-                style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: income ? kPrimary : kText)),
+              '${income ? '+' : '-'}${formatNumber(entry.amount)}원',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: income ? kPrimary : kText,
+              ),
+            ),
             const SizedBox(width: 10),
             // 수입은 후회 불가 → 같은 너비만 비워서 금액 줄을 맞춘다
             income
@@ -163,7 +188,8 @@ class _EntryRow extends StatelessWidget {
                 : _RegretButton(
                     key: ValueKey('regret_${entry.id}'),
                     on: entry.regret,
-                    onTap: onRegret),
+                    onTap: onRegret,
+                  ),
             IconButton(
               key: ValueKey('delete_${entry.id}'),
               onPressed: onDelete,
@@ -204,14 +230,19 @@ class _RegretButton extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: on ? kPurple : Colors.white,
-                border: Border.all(color: on ? kPurple : const Color(0xFFD5D8DC)),
+                border: Border.all(
+                  color: on ? kPurple : const Color(0xFFD5D8DC),
+                ),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: Text(on ? '✓ 후회' : '후회',
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w400,
-                      color: on ? Colors.white : kSubText)),
+              child: Text(
+                on ? '✓ 후회' : '후회',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+                  color: on ? Colors.white : kSubText,
+                ),
+              ),
             ),
           ),
         ),

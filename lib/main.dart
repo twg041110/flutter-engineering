@@ -58,25 +58,28 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
     if (data.baseDay == null) {
       // 모든 데이터 지우기 후 다시 시작해도 홈 탭부터 보이게 한다
       return OnboardingScreen(
-          data: data,
-          onDone: (d) {
-            _tab = 0;
-            _periodIndex = 0;
-            _update(d);
-          });
+        data: data,
+        onDone: (d) {
+          _tab = 0;
+          _periodIndex = 0;
+          _update(d);
+        },
+      );
     }
     return Scaffold(
       body: SafeArea(
         child: [
           HomeScreen(
-              data: data,
-              periodIndex: _periodIndex,
-              onPeriodChanged: (i) => setState(() => _periodIndex = i)),
+            data: data,
+            periodIndex: _periodIndex,
+            onPeriodChanged: (i) => setState(() => _periodIndex = i),
+          ),
           HistoryScreen(
-              data: data,
-              onChanged: _update,
-              periodIndex: _periodIndex,
-              onPeriodChanged: (i) => setState(() => _periodIndex = i)),
+            data: data,
+            onChanged: _update,
+            periodIndex: _periodIndex,
+            onPeriodChanged: (i) => setState(() => _periodIndex = i),
+          ),
           SettingsScreen(data: data, onChanged: _update),
         ][_tab],
       ),
@@ -89,16 +92,19 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
                 foregroundColor: Colors.white,
                 shape: const CircleBorder(),
                 onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) =>
-                            EntryFormScreen(data: data, onChanged: _update))),
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        EntryFormScreen(data: data, onChanged: _update),
+                  ),
+                ),
                 child: const Icon(Icons.add),
               ),
             ),
       bottomNavigationBar: DecoratedBox(
-        decoration:
-            const BoxDecoration(border: Border(top: BorderSide(color: kLine))),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: kLine)),
+        ),
         child: NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: (i) => setState(() => _tab = i),
@@ -106,7 +112,9 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
             NavigationDestination(icon: Icon(Icons.home_rounded), label: '홈'),
             NavigationDestination(icon: Icon(Icons.notes_rounded), label: '내역'),
             NavigationDestination(
-                icon: Icon(Icons.settings_outlined), label: '설정'),
+              icon: Icon(Icons.settings_outlined),
+              label: '설정',
+            ),
           ],
         ),
       ),

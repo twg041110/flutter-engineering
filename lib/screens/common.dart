@@ -17,8 +17,11 @@ const kPurple = Color(0xFF6E4BB8); // 후회 버튼·태그
 const kPurpleText = Color(0xFF5A3A9E); // 후회 글자
 const kPurpleTag = Color(0xFFECE6F6); // 후회 태그 배경
 
-const kTitleStyle =
-    TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: kText);
+const kTitleStyle = TextStyle(
+  fontSize: 24,
+  fontWeight: FontWeight.w700,
+  color: kText,
+);
 const kLabelStyle = TextStyle(fontSize: 13, color: kSubText);
 
 final _box = OutlineInputBorder(
@@ -28,59 +31,72 @@ final _box = OutlineInputBorder(
 
 /// 앱 전체 테마: 흰 배경, 연한 테두리 입력칸, 파란 버튼, 담백한 아래 탭
 ThemeData appTheme() => ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-          seedColor: kPrimary, primary: kPrimary, surface: Colors.white),
-      scaffoldBackgroundColor: Colors.white,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: kText,
-        centerTitle: false,
-        titleSpacing: 0,
-        titleTextStyle: TextStyle(
-            fontSize: 18, fontWeight: FontWeight.w700, color: kText),
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: kPrimary,
+    primary: kPrimary,
+    surface: Colors.white,
+  ),
+  scaffoldBackgroundColor: Colors.white,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    foregroundColor: kText,
+    centerTitle: false,
+    titleSpacing: 0,
+    titleTextStyle: TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+      color: kText,
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    hintStyle: const TextStyle(color: Color(0xFFA9AEB4)),
+    enabledBorder: _box,
+    focusedBorder: _box.copyWith(
+      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+    ),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: kPrimary,
+      disabledBackgroundColor: kLine,
+      minimumSize: const Size.fromHeight(54),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    ),
+  ),
+  navigationBarTheme: NavigationBarThemeData(
+    backgroundColor: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    indicatorColor: Colors.transparent,
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    height: 64,
+    iconTheme: WidgetStateProperty.resolveWith(
+      (s) => IconThemeData(
+        color: s.contains(WidgetState.selected) ? kPrimary : kSubText,
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        hintStyle: const TextStyle(color: Color(0xFFA9AEB4)),
-        enabledBorder: _box,
-        focusedBorder: _box.copyWith(
-            borderSide: const BorderSide(color: kPrimary, width: 1.5)),
+    ),
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (s) => TextStyle(
+        fontSize: 12,
+        color: s.contains(WidgetState.selected) ? kPrimary : kSubText,
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: kPrimary,
-          disabledBackgroundColor: kLine,
-          minimumSize: const Size.fromHeight(54),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle:
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: Colors.transparent,
-        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-        height: 64,
-        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-            color: s.contains(WidgetState.selected) ? kPrimary : kSubText)),
-        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
-            fontSize: 12,
-            color: s.contains(WidgetState.selected) ? kPrimary : kSubText)),
-      ),
-    );
+    ),
+  ),
+);
 
 /// 기준일(1~28일) 고르는 박스 (첫 실행·설정 화면에서 같이 씀)
 class BaseDayDropdown extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
 
-  const BaseDayDropdown(
-      {super.key, required this.value, required this.onChanged});
+  const BaseDayDropdown({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -129,16 +145,19 @@ class LimitField extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text.rich(TextSpan(
-                  text: category.name,
-                  style: const TextStyle(fontSize: 16, color: kText),
-                  children: [
-                    if (category.isFixed)
-                      const TextSpan(
+                child: Text.rich(
+                  TextSpan(
+                    text: category.name,
+                    style: const TextStyle(fontSize: 16, color: kText),
+                    children: [
+                      if (category.isFixed)
+                        const TextSpan(
                           text: '  고정',
-                          style: TextStyle(fontSize: 12, color: kSubText)),
-                  ],
-                )),
+                          style: TextStyle(fontSize: 12, color: kSubText),
+                        ),
+                    ],
+                  ),
+                ),
               ),
               SizedBox(
                 width: 170,
@@ -161,8 +180,10 @@ class LimitField extends StatelessWidget {
           if (!valid)
             const Padding(
               padding: EdgeInsets.only(top: 4),
-              child: Text('1원 ~ 1억 원 사이로 입력해 주세요',
-                  style: TextStyle(fontSize: 12, color: kRedText)),
+              child: Text(
+                '1원 ~ 1억 원 사이로 입력해 주세요',
+                style: TextStyle(fontSize: 12, color: kRedText),
+              ),
             ),
         ],
       ),
@@ -199,8 +220,10 @@ class CategoryNameField extends StatelessWidget {
         if (!valid && controller.text.isNotEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('1~10자, 다른 카테고리와 겹치지 않게 입력해 주세요',
-                style: TextStyle(fontSize: 12, color: kRedText)),
+            child: Text(
+              '1~10자, 다른 카테고리와 겹치지 않게 입력해 주세요',
+              style: TextStyle(fontSize: 12, color: kRedText),
+            ),
           ),
       ],
     );
@@ -230,10 +253,13 @@ class PeriodHeader extends StatelessWidget {
         children: [
           for (var i = 0; i < periods.length; i++)
             ListTile(
-              title: Text('${periods[i].start.year}년 ${periods[i].start.month}월'),
+              title: Text(
+                '${periods[i].start.year}년 ${periods[i].start.month}월',
+              ),
               subtitle: Text(periodRange(periods[i]), style: kLabelStyle),
-              trailing:
-                  i == index ? const Icon(Icons.check, color: kPrimary) : null,
+              trailing: i == index
+                  ? const Icon(Icons.check, color: kPrimary)
+                  : null,
               onTap: () => Navigator.pop(context, i),
             ),
         ],
@@ -246,14 +272,14 @@ class PeriodHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = periods[index];
     Widget arrow(IconData icon, bool enabled, int to) => IconButton(
-          icon: Icon(icon),
-          iconSize: 22,
-          color: kText,
-          disabledColor: const Color(0xFFC9CDD2),
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          padding: EdgeInsets.zero,
-          onPressed: enabled ? () => onChanged(to) : null,
-        );
+      icon: Icon(icon),
+      iconSize: 22,
+      color: kText,
+      disabledColor: const Color(0xFFC9CDD2),
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      padding: EdgeInsets.zero,
+      onPressed: enabled ? () => onChanged(to) : null,
+    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,16 +292,24 @@ class PeriodHeader extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              arrow(Icons.chevron_left, canGoOlder(index), index + 1),
-              GestureDetector(
-                onTap: () => _pick(context),
-                child: Text(periodName(p, DateTime.now()),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                arrow(Icons.chevron_left, canGoOlder(index), index + 1),
+                GestureDetector(
+                  onTap: () => _pick(context),
+                  child: Text(
+                    periodName(p, DateTime.now()),
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700, color: kText)),
-              ),
-              arrow(Icons.chevron_right, canGoNewer(index), index - 1),
-            ]),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: kText,
+                    ),
+                  ),
+                ),
+                arrow(Icons.chevron_right, canGoNewer(index), index - 1),
+              ],
+            ),
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: Text(periodRange(p), style: kLabelStyle),
@@ -293,8 +327,12 @@ class RegretSummary extends StatelessWidget {
   final int total;
   final int percent;
 
-  const RegretSummary(
-      {super.key, required this.label, required this.total, required this.percent});
+  const RegretSummary({
+    super.key,
+    required this.label,
+    required this.total,
+    required this.percent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -302,27 +340,43 @@ class RegretSummary extends StatelessWidget {
       width: double.infinity, // 장표처럼 가로로 꽉 차게
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-          color: kBoxBg, borderRadius: BorderRadius.circular(14)),
+        color: kBoxBg,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: kLabelStyle),
           const SizedBox(height: 6),
           if (total == 0)
-            const Text('아직 후회한 지출이 없어요',
-                style: TextStyle(fontSize: 15, color: kSubText))
+            const Text(
+              '아직 후회한 지출이 없어요',
+              style: TextStyle(fontSize: 15, color: kSubText),
+            )
           else ...[
-            Text('${formatNumber(total)}원',
-                style: const TextStyle(
-                    fontSize: 24, fontWeight: FontWeight.w700, color: kPurpleText)),
+            Text(
+              '${formatNumber(total)}원',
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: kPurpleText,
+              ),
+            ),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                  color: kPurpleTag, borderRadius: BorderRadius.circular(6)),
-              child: Text('변동비의 $percent%',
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600, color: kPurpleText)),
+                color: kPurpleTag,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '변동비의 $percent%',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: kPurpleText,
+                ),
+              ),
             ),
           ],
         ],

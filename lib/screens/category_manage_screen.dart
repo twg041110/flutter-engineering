@@ -9,8 +9,11 @@ class CategoryManageScreen extends StatefulWidget {
   final AppData data;
   final ValueChanged<AppData> onChanged;
 
-  const CategoryManageScreen(
-      {super.key, required this.data, required this.onChanged});
+  const CategoryManageScreen({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
 
   @override
   State<CategoryManageScreen> createState() => _CategoryManageScreenState();
@@ -21,10 +24,13 @@ class _CategoryManageScreenState extends State<CategoryManageScreen> {
 
   void _save(List<Category> categories) {
     setState(() => _categories = categories);
-    widget.onChanged(AppData(
+    widget.onChanged(
+      AppData(
         baseDay: widget.data.baseDay,
         categories: categories,
-        entries: widget.data.entries));
+        entries: widget.data.entries,
+      ),
+    );
   }
 
   void _edit(Category c) {
@@ -32,13 +38,19 @@ class _CategoryManageScreenState extends State<CategoryManageScreen> {
       context: context,
       builder: (_) => _EditCategoryDialog(
         category: c,
-        others: [for (final o in _categories) if (o.id != c.id) o],
+        others: [
+          for (final o in _categories)
+            if (o.id != c.id) o,
+        ],
         canDelete: canDelete(c, widget.data.entries),
         onRename: (name) => _save([
-          for (final o in _categories) o.id == c.id ? renameCategory(o, name) : o
+          for (final o in _categories)
+            o.id == c.id ? renameCategory(o, name) : o,
         ]),
-        onDelete: () =>
-            _save([for (final o in _categories) if (o.id != c.id) o]),
+        onDelete: () => _save([
+          for (final o in _categories)
+            if (o.id != c.id) o,
+        ]),
       ),
     );
   }
@@ -51,14 +63,19 @@ class _CategoryManageScreenState extends State<CategoryManageScreen> {
         children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 8, 20, 8),
-            child: Text('직접 추가한 카테고리만 이름을 바꾸거나 지울 수 있어요.\n'
-                '카테고리는 기록 추가 화면의 + 로 추가해요.', style: kLabelStyle),
+            child: Text(
+              '직접 추가한 카테고리만 이름을 바꾸거나 지울 수 있어요.\n'
+              '카테고리는 기록 추가 화면의 + 로 추가해요.',
+              style: kLabelStyle,
+            ),
           ),
           for (final c in _categories) ...[
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              title: Text(c.isFixed ? '${c.name}  ·  고정' : c.name,
-                  style: const TextStyle(fontSize: 16, color: kText)),
+              title: Text(
+                c.isFixed ? '${c.name}  ·  고정' : c.name,
+                style: const TextStyle(fontSize: 16, color: kText),
+              ),
               trailing: canRename(c)
                   ? const Icon(Icons.chevron_right, color: kSubText)
                   : const Text('기본', style: kLabelStyle),
@@ -112,14 +129,17 @@ class _EditCategoryDialogState extends State<_EditCategoryDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CategoryNameField(
-              controller: _name,
-              valid: name != null,
-              onChanged: () => setState(() {})),
+            controller: _name,
+            valid: name != null,
+            onChanged: () => setState(() {}),
+          ),
           if (!widget.canDelete)
             const Padding(
               padding: EdgeInsets.only(top: 12),
-              child: Text('이 카테고리로 쓴 기록이 있어서 삭제할 수 없어요',
-                  style: TextStyle(fontSize: 12, color: kSubText)),
+              child: Text(
+                '이 카테고리로 쓴 기록이 있어서 삭제할 수 없어요',
+                style: TextStyle(fontSize: 12, color: kSubText),
+              ),
             ),
         ],
       ),
@@ -135,7 +155,9 @@ class _EditCategoryDialogState extends State<_EditCategoryDialog> {
           child: const Text('삭제'),
         ),
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('취소')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
         TextButton(
           onPressed: name == null
               ? null

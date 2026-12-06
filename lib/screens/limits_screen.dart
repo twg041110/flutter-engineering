@@ -22,7 +22,9 @@ class _LimitsScreenState extends State<LimitsScreen> {
   late final List<Category> _categories = [...widget.data.categories];
   late final List<TextEditingController> _controllers = [
     for (final c in _categories)
-      TextEditingController(text: limitFor(c, periodKey(_period))?.toString() ?? ''),
+      TextEditingController(
+        text: limitFor(c, periodKey(_period))?.toString() ?? '',
+      ),
   ];
 
   @override
@@ -38,11 +40,17 @@ class _LimitsScreenState extends State<LimitsScreen> {
     if (!isValidLimitInput(text)) return; // 잘못된 값은 저장하지 않음
     final t = text.trim();
     _categories[i] = setLimit(
-        _categories[i], periodKey(_period), t.isEmpty ? null : parseAmount(t));
-    widget.onChanged(AppData(
+      _categories[i],
+      periodKey(_period),
+      t.isEmpty ? null : parseAmount(t),
+    );
+    widget.onChanged(
+      AppData(
         baseDay: widget.data.baseDay,
         categories: [..._categories],
-        entries: widget.data.entries));
+        entries: widget.data.entries,
+      ),
+    );
   }
 
   @override

@@ -17,7 +17,9 @@ class Period {
 
 // DateTime은 0월·13월을 알아서 작년 12월·내년 1월로 바꿔 준다.
 Period _periodStarting(int year, int month, int baseDay) => Period(
-    DateTime(year, month, baseDay), DateTime(year, month + 1, baseDay - 1));
+  DateTime(year, month, baseDay),
+  DateTime(year, month + 1, baseDay - 1),
+);
 
 /// date가 속한 기간
 Period periodFor(int baseDay, DateTime date) {
@@ -68,8 +70,12 @@ int remaining(List<Entry> entries, Period p) =>
 
 /// 한 카테고리에 쓴 돈
 int spentIn(List<Entry> entries, Period p, String categoryId) => _sum(
-    _inPeriod(entries, p, EntryType.expense)
-        .where((e) => e.categoryId == categoryId));
+  _inPeriod(
+    entries,
+    p,
+    EntryType.expense,
+  ).where((e) => e.categoryId == categoryId),
+);
 
 // ── 4-6 예산 상태 ──
 
@@ -88,11 +94,13 @@ double barRatio(int spent, int limit) => (spent / limit).clamp(0.0, 1.0);
 
 /// 홈 예산 목록에 보일 카테고리: 그 기간 한도가 있거나 지출이 있는 것 (6-3)
 List<Category> budgetCategories(
-        List<Category> categories, List<Entry> entries, Period p) =>
-    [
-      for (final c in categories)
-        if (limitFor(c, periodKey(p)) != null || spentIn(entries, p, c.id) > 0) c
-    ];
+  List<Category> categories,
+  List<Entry> entries,
+  Period p,
+) => [
+  for (final c in categories)
+    if (limitFor(c, periodKey(p)) != null || spentIn(entries, p, c.id) > 0) c,
+];
 
 // ── 4-7 후회 ──
 
@@ -101,27 +109,36 @@ int regretTotal(List<Entry> entries, Period p) =>
 
 /// 후회 합계 ÷ 변동비 지출 합계, 정수 %로 반올림
 int regretPercent(List<Entry> entries, List<Category> categories, Period p) {
-  final variableIds = {for (final c in categories) if (!c.isFixed) c.id};
-  final variable = _sum(_inPeriod(entries, p, EntryType.expense)
-      .where((e) => variableIds.contains(e.categoryId)));
+  final variableIds = {
+    for (final c in categories)
+      if (!c.isFixed) c.id,
+  };
+  final variable = _sum(
+    _inPeriod(
+      entries,
+      p,
+      EntryType.expense,
+    ).where((e) => variableIds.contains(e.categoryId)),
+  );
   if (variable == 0) return 0; // 변동비 지출이 없으면 0%
   return (regretTotal(entries, p) * 100 / variable).round();
 }
 
 /// 후회 켜기·끄기. 지출만 바뀐다 (수입은 후회 불가)
 List<Entry> toggleRegret(List<Entry> entries, String id) => [
-      for (final e in entries)
-        e.id == id && e.type == EntryType.expense
-            ? Entry(
-                id: e.id,
-                type: e.type,
-                amount: e.amount,
-                date: e.date,
-                categoryId: e.categoryId,
-                memo: e.memo,
-                regret: !e.regret)
-            : e
-    ];
+  for (final e in entries)
+    e.id == id && e.type == EntryType.expense
+        ? Entry(
+            id: e.id,
+            type: e.type,
+            amount: e.amount,
+            date: e.date,
+            categoryId: e.categoryId,
+            memo: e.memo,
+            regret: !e.regret,
+          )
+        : e,
+];
 
 // ── 6-5 내역 ──
 
@@ -129,7 +146,8 @@ List<Entry> toggleRegret(List<Entry> entries, String id) => [
 String dayLabel(DateTime day, DateTime today) {
   final md = '${day.month}월 ${day.day}일';
   if (day == DateTime(today.year, today.month, today.day)) return '오늘';
-  if (day == DateTime(today.year, today.month, today.day - 1)) return '어제 · $md';
+  if (day == DateTime(today.year, today.month, today.day - 1))
+    return '어제 · $md';
   return md;
 }
 
@@ -145,12 +163,15 @@ Map<DateTime, List<Entry>> groupByDate(List<Entry> entries, Period p) {
   return {for (final day in days) day: groups[day]!};
 }
 
-List<Entry> removeEntry(List<Entry> entries, String id) =>
-    [for (final e in entries) if (e.id != id) e];
+List<Entry> removeEntry(List<Entry> entries, String id) => [
+  for (final e in entries)
+    if (e.id != id) e,
+];
 
 /// 같은 id의 기록을 바꾼다 (기록 수정)
-List<Entry> replaceEntry(List<Entry> entries, Entry entry) =>
-    [for (final e in entries) e.id == entry.id ? entry : e];
+List<Entry> replaceEntry(List<Entry> entries, Entry entry) => [
+  for (final e in entries) e.id == entry.id ? entry : e,
+];
 
 // ── 4-8 금액 ──
 
@@ -164,9 +185,8 @@ int? parseAmount(String input) {
 }
 
 /// 천 단위 쉼표: 150000 → '150,000'
-String formatNumber(int n) => n
-    .toString()
-    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+String formatNumber(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 
 // ── 4-12 카테고리 추가·수정·삭제 ──
 
@@ -180,7 +200,10 @@ String? validateCategoryName(String input, List<Category> categories) {
 
 /// 직접 추가하는 카테고리. id = 'custom_' + 생성 시각
 Category newCategory(String name, bool isFixed, DateTime now) => Category(
-    id: 'custom_${now.millisecondsSinceEpoch}', name: name, isFixed: isFixed);
+  id: 'custom_${now.millisecondsSinceEpoch}',
+  name: name,
+  isFixed: isFixed,
+);
 
 /// 이름만 바꾼 새 카테고리 (id·고정/변동·한도 기록은 그대로)
 Category renameCategory(Category c, String name) =>
@@ -215,8 +238,8 @@ bool isValidLimitInput(String input) =>
 
 /// key 기간의 한도를 바꾼 새 카테고리 (같은 키는 덮어씀)
 Category setLimit(Category c, String key, int? limit) => Category(
-      id: c.id,
-      name: c.name,
-      isFixed: c.isFixed,
-      limits: {...c.limits, key: limit},
-    );
+  id: c.id,
+  name: c.name,
+  isFixed: c.isFixed,
+  limits: {...c.limits, key: limit},
+);

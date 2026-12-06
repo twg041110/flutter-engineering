@@ -13,7 +13,10 @@ Future<AppData> loadAppData() async {
   final text = prefs.getString(_key);
   if (text == null) {
     return const AppData(
-        baseDay: null, categories: defaultCategories, entries: []);
+      baseDay: null,
+      categories: defaultCategories,
+      entries: [],
+    );
   }
   return AppData.fromJson(jsonDecode(text));
 }

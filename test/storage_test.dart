@@ -13,7 +13,10 @@ void main() {
   test('저장한 적이 없으면 첫 실행 상태(기준일 없음, 기본 카테고리, 기록 없음)', () async {
     final data = await loadAppData();
     expect(data.baseDay, null);
-    expect(data.categories.map((c) => c.id), defaultCategories.map((c) => c.id));
+    expect(
+      data.categories.map((c) => c.id),
+      defaultCategories.map((c) => c.id),
+    );
     expect(data.entries, isEmpty);
   });
 
