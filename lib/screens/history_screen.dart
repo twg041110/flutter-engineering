@@ -5,7 +5,7 @@ import '../models.dart';
 import 'common.dart';
 import 'entry_form_screen.dart';
 
-/// 내역 화면 (6-5): 후회 요약, 날짜별 기록 목록, 후회 버튼, 삭제(길게), 수정(누르기)
+/// 내역 화면 (6-5): 후회 요약, 날짜별 기록 목록, 후회 버튼, 삭제(휴지통), 수정(누르기)
 class HistoryScreen extends StatelessWidget {
   final AppData data;
   final ValueChanged<AppData> onChanged;
@@ -98,7 +98,7 @@ class HistoryScreen extends StatelessWidget {
                         ? '수입'
                         : names[e.categoryId] ?? '',
                     onTap: () => _edit(context, e),
-                    onLongPress: () => _delete(context, e),
+                    onDelete: () => _delete(context, e),
                     onRegret: () =>
                         _setEntries(toggleRegret(data.entries, e.id)),
                   ),
@@ -111,19 +111,19 @@ class HistoryScreen extends StatelessWidget {
   }
 }
 
-/// 기록 한 줄: 내용 / 작게 카테고리 · 오른쪽 금액 + 후회 버튼 (장표 ①)
+/// 기록 한 줄: 내용 / 작게 카테고리 · 오른쪽 금액 + 후회 버튼 + 휴지통 (장표 ①)
 class _EntryRow extends StatelessWidget {
   final Entry entry;
   final String category;
   final VoidCallback onTap;
-  final VoidCallback onLongPress;
+  final VoidCallback onDelete;
   final VoidCallback onRegret;
 
   const _EntryRow({
     required this.entry,
     required this.category,
     required this.onTap,
-    required this.onLongPress,
+    required this.onDelete,
     required this.onRegret,
   });
 
@@ -134,7 +134,6 @@ class _EntryRow extends StatelessWidget {
     return InkWell(
       key: ValueKey('entry_${entry.id}'),
       onTap: onTap,
-      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -160,11 +159,19 @@ class _EntryRow extends StatelessWidget {
             const SizedBox(width: 10),
             // 수입은 후회 불가 → 같은 너비만 비워서 금액 줄을 맞춘다
             income
-                ? const SizedBox(width: 56)
+                ? const SizedBox(width: 60)
                 : _RegretButton(
                     key: ValueKey('regret_${entry.id}'),
                     on: entry.regret,
                     onTap: onRegret),
+            IconButton(
+              key: ValueKey('delete_${entry.id}'),
+              onPressed: onDelete,
+              tooltip: '삭제',
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.delete_outline, size: 22, color: kRedText),
+            ),
           ],
         ),
       ),
@@ -172,7 +179,7 @@ class _EntryRow extends StatelessWidget {
   }
 }
 
-/// 후회 버튼: 켜짐 = 보라 배경 흰 글자, 꺼짐 = 흰 배경 회색 테두리 (6-5)
+/// 후회 버튼: 켜짐 = 보라 배경 흰 글자 '✓ 후회', 꺼짐 = 흰 배경 회색 테두리 '후회' (6-5)
 class _RegretButton extends StatelessWidget {
   final bool on;
   final VoidCallback onTap;
@@ -188,11 +195,11 @@ class _RegretButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 56,
+          width: 60,
           height: 44, // 누르는 영역 최소 44 (6-1)
           child: Center(
             child: Container(
-              width: 52,
+              width: 58,
               height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
@@ -200,7 +207,7 @@ class _RegretButton extends StatelessWidget {
                 border: Border.all(color: on ? kPurple : const Color(0xFFD5D8DC)),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: Text('후회',
+              child: Text(on ? '✓ 후회' : '후회',
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: on ? FontWeight.w700 : FontWeight.w400,

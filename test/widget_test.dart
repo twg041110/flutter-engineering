@@ -455,8 +455,11 @@ void stepSevenTests() {
     testWidgets('체크리스트 7: 후회를 끄고 켜면 내역과 홈 합계가 바로 바뀐다', (tester) async {
       await openHistory(tester);
       final chicken = find.byKey(const ValueKey('regret_e2'));
+      // 켜짐은 글자로도 구분 (6-1): 켜짐 '✓ 후회', 꺼짐 '후회'
+      expect(find.descendant(of: chicken, matching: find.text('✓ 후회')), findsOneWidget);
       await tester.tap(chicken);
       await tester.pumpAndSettle();
+      expect(find.descendant(of: chicken, matching: find.text('후회')), findsOneWidget);
       expect(find.text('17,000원'), findsOneWidget);
       expect(find.text('변동비의 9%'), findsOneWidget); // 17,000 ÷ 192,000
       expect((await savedEntry('e2')).regret, false);
@@ -469,9 +472,10 @@ void stepSevenTests() {
       expect(find.text('45,000원'), findsOneWidget);
     });
 
-    testWidgets('체크리스트 8: 길게 눌러 삭제하면 홈과 내역 합계가 바로 바뀐다', (tester) async {
+    testWidgets('체크리스트 8: 휴지통을 눌러 삭제하면 홈과 내역 합계가 바로 바뀐다', (tester) async {
       await openHistory(tester);
-      await tester.longPress(find.byKey(const ValueKey('entry_e6'))); // 교통 18,000
+      expect(find.byKey(const ValueKey('delete_e0')), findsOneWidget); // 수입도 삭제 가능
+      await tester.tap(find.byKey(const ValueKey('delete_e6'))); // 교통 18,000
       await tester.pumpAndSettle();
       expect(find.text('이 기록을 삭제할까요?'), findsOneWidget);
       await tapText(tester, '삭제');
