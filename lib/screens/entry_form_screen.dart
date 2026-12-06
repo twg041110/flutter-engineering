@@ -5,13 +5,15 @@ import '../budget_calc.dart';
 import '../models.dart';
 import 'common.dart';
 
-/// 입력 화면 (6-4): 지출·수입 추가, 카테고리 추가(+)
+/// 입력 화면 (6-4): 지출·수입 추가, 카테고리 추가(+).
+/// entry를 넘기면 그 값이 채워진 '기록 수정' 화면이 된다 (6-5)
 class EntryFormScreen extends StatefulWidget {
   final AppData data;
   final ValueChanged<AppData> onChanged;
+  final Entry? entry; // 수정할 기록. 새로 추가할 때는 null
 
   const EntryFormScreen(
-      {super.key, required this.data, required this.onChanged});
+      {super.key, required this.data, required this.onChanged, this.entry});
 
   @override
   State<EntryFormScreen> createState() => _EntryFormScreenState();
@@ -21,11 +23,12 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   // 이 화면에서 추가한 카테고리도 바로 보이도록 목록을 따로 가진다
   late List<Category> _categories = widget.data.categories;
   final _today = DateUtils.dateOnly(DateTime.now());
-  late DateTime _date = _today;
-  EntryType _type = EntryType.expense;
-  String? _categoryId;
-  final _amount = TextEditingController();
-  final _memo = TextEditingController();
+  late DateTime _date = widget.entry?.date ?? _today;
+  late EntryType _type = widget.entry?.type ?? EntryType.expense;
+  late String? _categoryId = widget.entry?.categoryId;
+  late final _amount = TextEditingController(
+      text: widget.entry == null ? '' : '${formatNumber(widget.entry!.amount)}원');
+  late final _memo = TextEditingController(text: widget.entry?.memo ?? '');
 
   @override
   void dispose() {
@@ -46,15 +49,20 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
   void _save() {
     final memo = _memo.text.trim();
+    final old = widget.entry;
+    final expense = _type == EntryType.expense;
     final entry = Entry(
-      id: 'e_${DateTime.now().microsecondsSinceEpoch}',
+      id: old?.id ?? 'e_${DateTime.now().microsecondsSinceEpoch}', // 수정이면 id 유지
       type: _type,
       amount: _parsedAmount!,
       date: _date,
-      categoryId: _type == EntryType.expense ? _categoryId : null,
+      categoryId: expense ? _categoryId : null,
       memo: memo.isEmpty ? null : memo,
+      regret: expense && (old?.regret ?? false), // 수입으로 바꾸면 후회도 지움
     );
-    widget.onChanged(_withCategories([...widget.data.entries, entry]));
+    final entries = widget.data.entries;
+    widget.onChanged(_withCategories(
+        old == null ? [...entries, entry] : replaceEntry(entries, entry)));
     Navigator.pop(context);
   }
 
@@ -91,7 +99,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       appBar: AppBar(
         leading: IconButton(
             icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
-        title: const Text('기록 추가'),
+        title: Text(widget.entry == null ? '기록 추가' : '기록 수정'),
       ),
       body: SafeArea(
         child: Column(

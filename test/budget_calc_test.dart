@@ -291,6 +291,55 @@ void main() {
     });
   });
 
+  group('내역 화면', () {
+    Entry e(String id, int amount, DateTime date,
+            {EntryType type = EntryType.expense, bool regret = false}) =>
+        Entry(
+            id: id,
+            type: type,
+            amount: amount,
+            date: date,
+            categoryId: type == EntryType.expense ? 'food' : null,
+            regret: regret);
+    final list = [
+      e('a', 1200000, d(2026, 11, 7), type: EntryType.income),
+      e('b', 28000, d(2026, 11, 16)),
+      e('c', 1500, d(2026, 11, 16)),
+      e('d', 17000, d(2026, 11, 15), regret: true),
+      e('old', 9000, d(2026, 11, 6)), // 지난 기간
+    ];
+
+    test('날짜 소제목: 오늘 / 어제 · 11월 15일 / 11월 7일', () {
+      expect(dayLabel(d(2026, 11, 16), today), '오늘');
+      expect(dayLabel(d(2026, 11, 15), today), '어제 · 11월 15일');
+      expect(dayLabel(d(2026, 11, 7), today), '11월 7일');
+      expect(dayLabel(d(2026, 12, 31), d(2027, 1, 1)), '어제 · 12월 31일');
+    });
+
+    test('날짜별 묶기: 그 기간만, 최근 날짜 먼저, 같은 날은 나중에 넣은 기록이 위', () {
+      final groups = groupByDate(list, periodFor(7, today));
+      expect(groups.keys.toList(), [d(2026, 11, 16), d(2026, 11, 15), d(2026, 11, 7)]);
+      expect([for (final x in groups[d(2026, 11, 16)]!) x.id], ['c', 'b']);
+    });
+
+    test('후회 켜기·끄기: 그 기록만 바뀌고, 수입은 바뀌지 않는다', () {
+      final p = periodFor(7, today);
+      final on = toggleRegret(list, 'b');
+      expect(regretTotal(on, p), 45000);
+      expect(regretTotal(toggleRegret(on, 'b'), p), 17000);
+      expect(toggleRegret(list, 'a').first.regret, false); // 수입
+    });
+
+    test('기록 지우기·바꾸기: id로 찾아서 그 기록만', () {
+      final p = periodFor(7, today);
+      expect(expenseTotal(removeEntry(list, 'b'), p), 18500);
+      final edited = replaceEntry(
+          list, e('d', 20000, d(2026, 11, 15), regret: true)); // 같은 id
+      expect(edited.length, list.length);
+      expect(regretTotal(edited, p), 20000);
+    });
+  });
+
   group('후회', () {
     final p = periodFor(7, today);
 

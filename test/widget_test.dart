@@ -101,6 +101,7 @@ void main() {
 
   stepFiveTests();
   stepSixTests();
+  stepSevenTests();
 }
 
 void stepFiveTests() {
@@ -420,6 +421,109 @@ void stepSixTests() {
       await tester.tap(find.byIcon(Icons.chevron_left));
       await tester.pumpAndSettle();
       expect(richText('10,000 / 300,000원'), findsOneWidget); // 지난 기간은 그대로
+    });
+  });
+}
+
+/// homeData의 기록 id: e2 = 식비 28,000(후회), e3 = 식비 17,000(후회), e6 = 교통 18,000, e7 = 지난 기간 식비 10,000
+void stepSevenTests() {
+  group('7단계 내역', () {
+    final today = DateTime.now();
+    final periods = selectablePeriods(7, today);
+
+    Future<void> openHistory(WidgetTester tester) async {
+      homeData();
+      await openApp(tester);
+      await tapText(tester, '내역');
+    }
+
+    Future<Entry> savedEntry(String id) async =>
+        (await loadAppData()).entries.firstWhere((e) => e.id == id);
+
+    testWidgets('체크리스트 6: 후회 요약과 날짜별 목록', (tester) async {
+      await openHistory(tester);
+      expect(find.text('내역'), findsWidgets);
+      expect(find.text('이번 달 후회한 지출'), findsOneWidget);
+      expect(find.text('45,000원'), findsOneWidget);
+      expect(find.text('변동비의 23%'), findsOneWidget);
+      expect(find.text(dayLabel(periods[0].start, today)), findsOneWidget);
+      expect(find.text('-28,000원'), findsOneWidget);
+      expect(find.text('+1,200,000원'), findsOneWidget);
+      expect(find.text('-10,000원'), findsNothing); // 지난 기간 기록은 안 보임
+    });
+
+    testWidgets('체크리스트 7: 후회를 끄고 켜면 내역과 홈 합계가 바로 바뀐다', (tester) async {
+      await openHistory(tester);
+      final chicken = find.byKey(const ValueKey('regret_e2'));
+      await tester.tap(chicken);
+      await tester.pumpAndSettle();
+      expect(find.text('17,000원'), findsOneWidget);
+      expect(find.text('변동비의 9%'), findsOneWidget); // 17,000 ÷ 192,000
+      expect((await savedEntry('e2')).regret, false);
+
+      await tapText(tester, '홈');
+      expect(find.text('17,000원'), findsOneWidget);
+      await tapText(tester, '내역');
+      await tester.tap(chicken);
+      await tester.pumpAndSettle();
+      expect(find.text('45,000원'), findsOneWidget);
+    });
+
+    testWidgets('체크리스트 8: 길게 눌러 삭제하면 홈과 내역 합계가 바로 바뀐다', (tester) async {
+      await openHistory(tester);
+      await tester.longPress(find.byKey(const ValueKey('entry_e6'))); // 교통 18,000
+      await tester.pumpAndSettle();
+      expect(find.text('이 기록을 삭제할까요?'), findsOneWidget);
+      await tapText(tester, '삭제');
+
+      expect(find.text('-18,000원'), findsNothing);
+      expect((await loadAppData()).entries.any((e) => e.id == 'e6'), false);
+      await tapText(tester, '홈');
+      expect(find.text('526,000원'), findsOneWidget);
+    });
+
+    testWidgets('체크리스트 14: 치킨을 눌러 30,000으로 고치면 남은 돈 506,000·후회 47,000', (tester) async {
+      await openHistory(tester);
+      await tester.tap(find.byKey(const ValueKey('entry_e2')));
+      await tester.pumpAndSettle();
+      expect(find.text('기록 수정'), findsOneWidget);
+      expect(find.text('28,000원'), findsOneWidget); // 값이 채워져 있음
+
+      await tester.enterText(find.byKey(const ValueKey('amount')), '30000');
+      await tester.pumpAndSettle();
+      await tapText(tester, '저장');
+
+      expect(find.text('47,000원'), findsOneWidget);
+      final e = await savedEntry('e2'); // 같은 기록(id 유지), 후회 유지
+      expect((e.amount, e.regret, e.categoryId), (30000, true, 'food'));
+      expect((await loadAppData()).entries.length, 8);
+      await tapText(tester, '홈');
+      expect(find.text('506,000원'), findsOneWidget);
+    });
+
+    testWidgets('지출을 수입으로 고치면 카테고리와 후회가 지워진다', (tester) async {
+      await openHistory(tester);
+      await tester.tap(find.byKey(const ValueKey('entry_e2')));
+      await tester.pumpAndSettle();
+      await tapText(tester, '수입');
+      await tapText(tester, '저장');
+
+      final e = await savedEntry('e2');
+      expect((e.type, e.categoryId, e.regret), (EntryType.income, null, false));
+    });
+
+    testWidgets('지난 기간에서도 후회가 되고, 홈도 같은 기간을 본다', (tester) async {
+      await openHistory(tester);
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await tester.pumpAndSettle();
+      final name = periodName(periods[1], today);
+      expect(find.text('$name 후회한 지출'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('regret_e7')));
+      await tester.pumpAndSettle();
+      expect(find.text('10,000원'), findsOneWidget);
+
+      await tapText(tester, '홈');
+      expect(find.text('$name 남은 돈'), findsOneWidget);
     });
   });
 }

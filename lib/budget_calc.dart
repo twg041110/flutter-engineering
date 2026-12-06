@@ -108,6 +108,50 @@ int regretPercent(List<Entry> entries, List<Category> categories, Period p) {
   return (regretTotal(entries, p) * 100 / variable).round();
 }
 
+/// 후회 켜기·끄기. 지출만 바뀐다 (수입은 후회 불가)
+List<Entry> toggleRegret(List<Entry> entries, String id) => [
+      for (final e in entries)
+        e.id == id && e.type == EntryType.expense
+            ? Entry(
+                id: e.id,
+                type: e.type,
+                amount: e.amount,
+                date: e.date,
+                categoryId: e.categoryId,
+                memo: e.memo,
+                regret: !e.regret)
+            : e
+    ];
+
+// ── 6-5 내역 ──
+
+/// 날짜 소제목: '오늘', '어제 · 11월 15일', '11월 7일'
+String dayLabel(DateTime day, DateTime today) {
+  final md = '${day.month}월 ${day.day}일';
+  if (day == DateTime(today.year, today.month, today.day)) return '오늘';
+  if (day == DateTime(today.year, today.month, today.day - 1)) return '어제 · $md';
+  return md;
+}
+
+/// 그 기간 기록을 날짜별로 묶는다. 최근 날짜가 먼저, 같은 날은 나중에 넣은 기록이 위
+Map<DateTime, List<Entry>> groupByDate(List<Entry> entries, Period p) {
+  final groups = <DateTime, List<Entry>>{};
+  for (final e in entries.reversed) {
+    if (!p.contains(e.date)) continue;
+    final day = DateTime(e.date.year, e.date.month, e.date.day);
+    (groups[day] ??= []).add(e);
+  }
+  final days = groups.keys.toList()..sort((a, b) => b.compareTo(a));
+  return {for (final day in days) day: groups[day]!};
+}
+
+List<Entry> removeEntry(List<Entry> entries, String id) =>
+    [for (final e in entries) if (e.id != id) e];
+
+/// 같은 id의 기록을 바꾼다 (기록 수정)
+List<Entry> replaceEntry(List<Entry> entries, Entry entry) =>
+    [for (final e in entries) e.id == entry.id ? entry : e];
+
 // ── 4-8 금액 ──
 
 const maxAmount = 100000000;

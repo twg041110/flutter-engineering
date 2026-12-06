@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'screens/common.dart';
 import 'screens/entry_form_screen.dart';
+import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/settings_screen.dart';
@@ -71,7 +72,11 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
               data: data,
               periodIndex: _periodIndex,
               onPeriodChanged: (i) => setState(() => _periodIndex = i)),
-          const Center(child: Text('내역 화면은 7단계에서 만들어요')),
+          HistoryScreen(
+              data: data,
+              onChanged: _update,
+              periodIndex: _periodIndex,
+              onPeriodChanged: (i) => setState(() => _periodIndex = i)),
           SettingsScreen(data: data, onChanged: _update),
         ][_tab],
       ),
