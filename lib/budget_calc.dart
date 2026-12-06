@@ -146,8 +146,9 @@ List<Entry> toggleRegret(List<Entry> entries, String id) => [
 String dayLabel(DateTime day, DateTime today) {
   final md = '${day.month}월 ${day.day}일';
   if (day == DateTime(today.year, today.month, today.day)) return '오늘';
-  if (day == DateTime(today.year, today.month, today.day - 1))
+  if (day == DateTime(today.year, today.month, today.day - 1)) {
     return '어제 · $md';
+  }
   return md;
 }
 
