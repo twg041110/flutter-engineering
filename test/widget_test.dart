@@ -102,6 +102,7 @@ void main() {
   stepFiveTests();
   stepSixTests();
   stepSevenTests();
+  stepEightTests();
 }
 
 void stepFiveTests() {
@@ -529,5 +530,44 @@ void stepSevenTests() {
       await tapText(tester, '홈');
       expect(find.text('$name 남은 돈'), findsOneWidget);
     });
+  });
+}
+
+void stepEightTests() {
+  testWidgets('8단계: 앱을 껐다 켜도 기준일·한도·기록·후회 표시가 그대로', (tester) async {
+    await openApp(tester); // 저장된 데이터 없음 → 첫 실행
+    await tester.tap(find.text('1일'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('7일').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, '다음');
+    await tester.enterText(find.byKey(const ValueKey('limit_food')), '300000');
+    await tester.pumpAndSettle();
+    await tapText(tester, '시작하기');
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('amount')), '28000');
+    await tester.enterText(find.byKey(const ValueKey('memo')), '배달 치킨');
+    await tester.pumpAndSettle();
+    await tapText(tester, '식비');
+    await tapText(tester, '저장');
+    await tapText(tester, '내역');
+    await tapText(tester, '후회');
+    expect(find.text('✓ 후회'), findsOneWidget);
+
+    // 앱 끄기 → 다시 켜기: 화면을 모두 없앤 뒤 저장소에서 새로 불러온다
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const RegretBudgetApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('한 달이 시작되는 날을 골라 주세요'), findsNothing);
+    expect(richText('28,000 / 300,000원'), findsOneWidget); // 한도·기록
+    expect(find.text('28,000원'), findsOneWidget); // 후회 합계
+    await tapText(tester, '내역');
+    expect(find.text('배달 치킨'), findsOneWidget);
+    expect(find.text('✓ 후회'), findsOneWidget);
+    await tapText(tester, '설정');
+    expect(find.text('7일'), findsOneWidget); // 기준일
   });
 }
