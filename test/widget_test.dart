@@ -57,7 +57,7 @@ void main() {
     await tester.tap(find.text('시작하기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('홈 화면은 6단계에서 만들어요'), findsOneWidget);
+    expect(find.text('이번 달 남은 돈'), findsOneWidget);
     final saved = await loadAppData();
     expect(saved.baseDay, 1); // 기본값 1일
     final key = periodKey(periodFor(1, DateTime.now()));
@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('한 달이 시작되는 날을 골라 주세요'), findsNothing);
-    expect(find.text('홈 화면은 6단계에서 만들어요'), findsOneWidget);
+    expect(find.text('이번 달 남은 돈'), findsOneWidget);
   });
 
   testWidgets('설정 › 카테고리별 한도: 0은 안내가 뜨고 저장 안 됨, 250000은 이번 기간부터 저장', (
@@ -100,6 +100,7 @@ void main() {
   });
 
   stepFiveTests();
+  stepSixTests();
 }
 
 void stepFiveTests() {
@@ -282,6 +283,143 @@ void stepFiveTests() {
       final saved = await loadAppData();
       expect(saved.baseDay, null);
       expect(saved.categories.length, defaultCategories.length);
+    });
+  });
+}
+
+/// 9장 예시 데이터를 오늘이 속한 기간에 맞춰 저장 (기준일 7일)
+/// 한도는 지난 기간에 넣어 둬서 이번 기간에도 이어진다. 지난 기간에는 식비 10,000원 하나.
+void homeData({int cafeLimit = 80000}) {
+  final periods = selectablePeriods(7, DateTime.now());
+  final now = periods[0].start, before = periods[1].start;
+  final prevKey = periodKey(periods[1]);
+  const limits = {'food': 300000, 'transport': 60000, 'rent': 500000};
+  final categories = [
+    for (final c in defaultCategories)
+      c.id == 'cafe'
+          ? setLimit(c, prevKey, cafeLimit)
+          : limits.containsKey(c.id)
+              ? setLimit(c, prevKey, limits[c.id])
+              : c,
+  ];
+  var n = 0;
+  Entry e(int amount, String? category, {bool regret = false, DateTime? date}) =>
+      Entry(
+          id: 'e${n++}',
+          type: category == null ? EntryType.income : EntryType.expense,
+          amount: amount,
+          date: date ?? now,
+          categoryId: category,
+          regret: regret);
+  final entries = [
+    e(1200000, null),
+    e(500000, 'rent'),
+    e(28000, 'food', regret: true), // 치킨
+    e(17000, 'food', regret: true), // 편의점 야식
+    e(105000, 'food'),
+    e(24000, 'cafe'),
+    e(18000, 'transport'),
+    e(10000, 'food', date: before), // 지난 기간
+  ];
+  final data = AppData(baseDay: 7, categories: categories, entries: entries);
+  SharedPreferences.setMockInitialValues({'app_data': jsonEncode(data.toJson())});
+}
+
+Finder richText(String text) => find.text(text, findRichText: true);
+
+void stepSixTests() {
+  group('6단계 홈', () {
+    final today = DateTime.now();
+    final periods = selectablePeriods(7, today);
+
+    testWidgets('체크리스트 1~4: 기간, 남은 돈, 후회 요약, 예산 막대', (tester) async {
+      homeData();
+      await openApp(tester);
+
+      expect(find.text(periodName(periods[0], today)), findsOneWidget);
+      expect(find.text(periodRange(periods[0])), findsOneWidget);
+      expect(find.text('508,000원'), findsOneWidget);
+      expect(find.text('수입 1,200,000원 · 지출 692,000원'), findsOneWidget);
+      expect(find.text('이번 달 후회한 지출'), findsOneWidget);
+      expect(find.text('45,000원'), findsOneWidget);
+      expect(find.text('변동비의 23%'), findsOneWidget);
+      expect(richText('150,000 / 300,000원'), findsOneWidget);
+      expect(richText('500,000 / 500,000원'), findsOneWidget);
+      expect(find.text('고정'), findsOneWidget); // 월세
+      expect(find.textContaining('초과'), findsNothing);
+      expect(find.text('쇼핑'), findsNothing); // 한도도 지출도 없음
+    });
+
+    testWidgets('한도를 넘으면 빨간 초과 글자', (tester) async {
+      homeData(cafeLimit: 20000);
+      await openApp(tester);
+      expect(richText('24,000 / 20,000원'), findsOneWidget);
+      expect(find.text('4,000원 초과'), findsOneWidget);
+    });
+
+    testWidgets('체크리스트 9: ‹ 누르면 지난 기간, 이번 기간에서는 › 안 눌림', (tester) async {
+      homeData();
+      await openApp(tester);
+      IconButton button(IconData icon) =>
+          tester.widget<IconButton>(find.widgetWithIcon(IconButton, icon));
+      expect(button(Icons.chevron_right).onPressed, null);
+
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await tester.pumpAndSettle();
+      final name = periodName(periods[1], today);
+      expect(find.text(name), findsOneWidget);
+      expect(find.text(periodRange(periods[1])), findsOneWidget);
+      expect(find.text('$name 남은 돈'), findsOneWidget);
+      expect(find.text('-10,000원'), findsOneWidget); // 그 기간 기록만
+      expect(find.text('아직 후회한 지출이 없어요'), findsOneWidget);
+      expect(richText('10,000 / 300,000원'), findsOneWidget);
+      expect(button(Icons.chevron_right).onPressed, isNotNull);
+
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      expect(find.text('이번 달 남은 돈'), findsOneWidget);
+    });
+
+    testWidgets('체크리스트 10: 기간 이름을 누르면 목록, 고르면 그 기간으로', (tester) async {
+      homeData();
+      await openApp(tester);
+      await tapText(tester, periodName(periods[0], today));
+      final p = periods[1];
+      expect(find.byIcon(Icons.check), findsOneWidget); // 지금 보는 기간
+      await tapText(tester, '${p.start.year}년 ${p.start.month}월');
+
+      expect(find.text('${periodName(p, today)} 남은 돈'), findsOneWidget);
+    });
+
+    testWidgets('체크리스트 5: + 로 지출을 추가하면 홈 숫자가 바로 바뀐다', (tester) async {
+      homeData();
+      await openApp(tester);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('amount')), '10000');
+      await tester.pumpAndSettle();
+      await tapText(tester, '식비');
+      await tapText(tester, '저장');
+
+      expect(find.text('498,000원'), findsOneWidget);
+      expect(richText('160,000 / 300,000원'), findsOneWidget);
+    });
+
+    testWidgets('체크리스트 13: 식비 한도를 250,000으로 바꾸면 이번 기간만 바뀐다', (tester) async {
+      homeData();
+      await openApp(tester);
+      await tapText(tester, '설정');
+      await tapText(tester, '카테고리별 한도');
+      await tester.enterText(find.byKey(const ValueKey('limit_food')), '250000');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton)); // 앱이 한국어라 pageBack()은 'Back'을 못 찾음
+      await tester.pumpAndSettle();
+      await tapText(tester, '홈');
+
+      expect(richText('150,000 / 250,000원'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await tester.pumpAndSettle();
+      expect(richText('10,000 / 300,000원'), findsOneWidget); // 지난 기간은 그대로
     });
   });
 }

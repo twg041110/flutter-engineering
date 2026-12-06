@@ -41,6 +41,15 @@ List<Period> selectablePeriods(int baseDay, DateTime today) {
 bool canGoNewer(int index) => index > 0; // ›
 bool canGoOlder(int index) => index < periodCount - 1; // ‹
 
+/// 기간 이름: 시작일의 월. 올해가 아니면 연도를 붙인다 ('11월', '2025년 12월')
+String periodName(Period p, DateTime today) => p.start.year == today.year
+    ? '${p.start.month}월'
+    : '${p.start.year}년 ${p.start.month}월';
+
+/// '11월 7일 – 12월 6일'
+String periodRange(Period p) =>
+    '${p.start.month}월 ${p.start.day}일 – ${p.end.month}월 ${p.end.day}일';
+
 // ── 4-3 남은 돈 ──
 
 Iterable<Entry> _inPeriod(List<Entry> entries, Period p, EntryType type) =>
@@ -73,6 +82,17 @@ BudgetStatus? budgetStatus(int spent, int? limit) {
 }
 
 int overAmount(int spent, int limit) => spent > limit ? spent - limit : 0;
+
+/// 막대 채움 비율 0~1 (한도를 넘어도 100%까지만)
+double barRatio(int spent, int limit) => (spent / limit).clamp(0.0, 1.0);
+
+/// 홈 예산 목록에 보일 카테고리: 그 기간 한도가 있거나 지출이 있는 것 (6-3)
+List<Category> budgetCategories(
+        List<Category> categories, List<Entry> entries, Period p) =>
+    [
+      for (final c in categories)
+        if (limitFor(c, periodKey(p)) != null || spentIn(entries, p, c.id) > 0) c
+    ];
 
 // ── 4-7 후회 ──
 

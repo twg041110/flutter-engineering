@@ -164,6 +164,7 @@ void main() {
       expect(formatNumber(1000), '1,000');
       expect(formatNumber(150000), '150,000');
       expect(formatNumber(100000000), '100,000,000');
+      expect(formatNumber(-50000), '-50,000'); // 남은 돈이 마이너스일 때
     });
   });
 
@@ -253,6 +254,40 @@ void main() {
       expect(renamed.id, 'custom_1');
       expect(renamed.isFixed, false);
       expect(limitFor(renamed, '2026-11'), 50000);
+    });
+  });
+
+  group('홈 화면 표시', () {
+    test('기간 이름: 올해면 11월, 올해가 아니면 2025년 12월', () {
+      expect(periodName(periodFor(7, today), today), '11월');
+      expect(periodName(periodFor(7, d(2025, 12, 10)), today), '2025년 12월');
+    });
+
+    test('기간 표시: 11월 7일 – 12월 6일, 해가 바뀌어도 월·일만', () {
+      expect(periodRange(periodFor(7, today)), '11월 7일 – 12월 6일');
+      expect(periodRange(periodFor(28, d(2026, 1, 10))), '12월 28일 – 1월 27일');
+    });
+
+    test('예산 목록: 그 기간 한도가 있거나 지출이 있는 카테고리만, 기본 순서대로', () {
+      final categories = [
+        for (final c in defaultCategories)
+          c.id == 'food'
+              ? setLimit(c, '2026-11', 300000)
+              : c.id == 'shopping'
+                  ? setLimit(c, '2026-11', 100000) // 한도만 있고 지출 없음
+                  : c.id == 'hobby'
+                      ? setLimit(c, '2026-12', 50000) // 다음 기간부터 한도
+                      : c,
+      ];
+      final shown = budgetCategories(categories, sample(), periodFor(7, today));
+      expect([for (final c in shown) c.id],
+          ['food', 'cafe', 'transport', 'shopping', 'rent']);
+    });
+
+    test('막대 비율: 절반 0.5, 한도 초과는 1까지만, 0원은 0', () {
+      expect(barRatio(150000, 300000), 0.5);
+      expect(barRatio(300001, 300000), 1.0);
+      expect(barRatio(0, 300000), 0.0);
     });
   });
 

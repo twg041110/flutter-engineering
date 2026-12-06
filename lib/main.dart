@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'screens/common.dart';
 import 'screens/entry_form_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/settings_screen.dart';
 import 'storage.dart';
@@ -21,6 +22,7 @@ class RegretBudgetApp extends StatefulWidget {
 class _RegretBudgetAppState extends State<RegretBudgetApp> {
   AppData? _data; // 저장소에서 불러오기 전에는 null
   int _tab = 0; // 0: 홈, 1: 내역, 2: 설정
+  int _periodIndex = 0; // 홈·내역이 함께 보는 기간 (0 = 이번 기간). 앱을 켜면 항상 이번 기간
 
   @override
   void initState() {
@@ -58,13 +60,17 @@ class _RegretBudgetAppState extends State<RegretBudgetApp> {
           data: data,
           onDone: (d) {
             _tab = 0;
+            _periodIndex = 0;
             _update(d);
           });
     }
     return Scaffold(
       body: SafeArea(
         child: [
-          const Center(child: Text('홈 화면은 6단계에서 만들어요')),
+          HomeScreen(
+              data: data,
+              periodIndex: _periodIndex,
+              onPeriodChanged: (i) => setState(() => _periodIndex = i)),
           const Center(child: Text('내역 화면은 7단계에서 만들어요')),
           SettingsScreen(data: data, onChanged: _update),
         ][_tab],
