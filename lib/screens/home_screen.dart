@@ -28,101 +28,78 @@ class HomeScreen extends StatelessWidget {
     final left = remaining(entries, p);
     final shown = budgetCategories(data.categories, entries, p);
 
-    return ColoredBox(
-      color: kPageBg,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), // 아래는 + 버튼 자리
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: PeriodHeader(
-              title: '홈',
-              periods: periods,
-              index: periodIndex,
-              onChanged: onPeriodChanged,
-            ),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), // 아래는 + 버튼 자리
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: PeriodHeader(
+            title: '홈',
+            periods: periods,
+            index: periodIndex,
+            onChanged: onPeriodChanged,
           ),
-          const SizedBox(height: 16),
-          _Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('$which 남은 돈', style: kLabelStyle),
-                const SizedBox(height: 4),
-                Text(
-                  '${formatNumber(left)}원',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    color: left < 0 ? kRedText : kText,
+        ),
+        const SizedBox(height: 16),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$which 남은 돈', style: kLabelStyle),
+              const SizedBox(height: 4),
+              Text(
+                '${formatNumber(left)}원',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w800,
+                  color: left < 0 ? kRedText : kText,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '수입 ${formatNumber(incomeTotal(entries, p))}원 · '
+                '지출 ${formatNumber(expenseTotal(entries, p))}원',
+                style: kLabelStyle,
+              ),
+            ],
+          ),
+        ),
+        RegretSummary(
+          label: '$which 후회한 지출',
+          total: regretTotal(entries, p),
+          percent: regretPercent(entries, data.categories, p),
+        ),
+        const SizedBox(height: 12),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '예산',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: kText,
+                ),
+              ),
+              if (shown.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text(
+                    '한도를 정하거나 지출을 기록하면 여기에 보여요',
+                    style: TextStyle(fontSize: 14, color: kSubText),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '수입 ${formatNumber(incomeTotal(entries, p))}원 · '
-                  '지출 ${formatNumber(expenseTotal(entries, p))}원',
-                  style: kLabelStyle,
+              for (final c in shown)
+                _BudgetRow(
+                  category: c,
+                  spent: spentIn(entries, p, c.id),
+                  limit: limitFor(c, periodKey(p)),
                 ),
-              ],
-            ),
+            ],
           ),
-          RegretSummary(
-            label: '$which 후회한 지출',
-            total: regretTotal(entries, p),
-            percent: regretPercent(entries, data.categories, p),
-            color: Colors.white,
-          ),
-          const SizedBox(height: 12),
-          _Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '예산',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: kText,
-                  ),
-                ),
-                if (shown.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text(
-                      '한도를 정하거나 지출을 기록하면 여기에 보여요',
-                      style: TextStyle(fontSize: 14, color: kSubText),
-                    ),
-                  ),
-                for (final c in shown)
-                  _BudgetRow(
-                    category: c,
-                    spent: spentIn(entries, p, c.id),
-                    limit: limitFor(c, periodKey(p)),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 흰색 둥근 카드 (카드형 화면)
-class _Card extends StatelessWidget {
-  final Widget child;
-  const _Card({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: child,
+        ),
+      ],
     );
   }
 }

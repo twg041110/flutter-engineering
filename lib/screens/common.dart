@@ -30,16 +30,16 @@ final _box = OutlineInputBorder(
   borderSide: const BorderSide(color: kLine),
 );
 
-/// 앱 전체 테마: 흰 배경, 연한 테두리 입력칸, 파란 버튼, 담백한 아래 탭
+/// 앱 전체 테마: 회색 바탕 + 흰 카드(6-1 카드형), 연한 테두리 입력칸, 파란 버튼, 담백한 아래 탭
 ThemeData appTheme() => ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: kPrimary,
     primary: kPrimary,
     surface: Colors.white,
   ),
-  scaffoldBackgroundColor: Colors.white,
+  scaffoldBackgroundColor: kPageBg,
   appBarTheme: const AppBarTheme(
-    backgroundColor: Colors.white,
+    backgroundColor: kPageBg,
     surfaceTintColor: Colors.transparent,
     foregroundColor: kText,
     centerTitle: false,
@@ -327,14 +327,12 @@ class RegretSummary extends StatelessWidget {
   final String label; // '이번 달 후회한 지출' / '10월 후회한 지출'
   final int total;
   final int percent;
-  final Color color; // 박스 배경. 카드형 화면(홈)에서는 흰색
 
   const RegretSummary({
     super.key,
     required this.label,
     required this.total,
     required this.percent,
-    this.color = kBoxBg,
   });
 
   @override
@@ -343,7 +341,7 @@ class RegretSummary extends StatelessWidget {
       width: double.infinity, // 장표처럼 가로로 꽉 차게
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: color,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -388,9 +386,9 @@ class RegretSummary extends StatelessWidget {
   }
 }
 
-/// 카테고리 아이콘: 색 동그라미 안 아이콘. 고정비는 회색, 직접 추가한 카테고리는 공통 아이콘
+/// 카테고리 아이콘: 색 동그라미 안 아이콘. 고정비는 회색, 직접 추가한 카테고리는 공통 아이콘, null이면 수입
 class CategoryIcon extends StatelessWidget {
-  final Category category;
+  final Category? category;
   const CategoryIcon(this.category, {super.key});
 
   static const _icons = {
@@ -405,11 +403,15 @@ class CategoryIcon extends StatelessWidget {
     'subscription': (Icons.subscriptions, kFixedBar),
   };
 
+  /// 카테고리의 아이콘과 색 (입력 화면 칩에서도 씀)
+  static (IconData, Color) of(Category category) =>
+      _icons[category.id] ??
+      (Icons.label, category.isFixed ? kFixedBar : kPrimary);
+
   @override
   Widget build(BuildContext context) {
-    final (icon, color) =
-        _icons[category.id] ??
-        (Icons.label, category.isFixed ? kFixedBar : kPrimary);
+    final c = category;
+    final (icon, color) = c == null ? (Icons.savings, kPrimary) : of(c);
     return Container(
       width: 40,
       height: 40,
@@ -418,6 +420,31 @@ class CategoryIcon extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Icon(icon, size: 20, color: color),
+    );
+  }
+}
+
+/// 흰색 둥근 카드 (6-1 카드형). Material이라 안의 줄을 누르면 물결이 카드 위에 보인다
+class AppCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+
+  const AppCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }

@@ -65,75 +65,78 @@ class HistoryScreen extends StatelessWidget {
     final p = periods[periodIndex];
     final which = periodIndex == 0 ? '이번 달' : periodName(p, today);
     final groups = groupByDate(data.entries, p);
-    final names = {for (final c in data.categories) c.id: c.name};
+    final byId = {for (final c in data.categories) c.id: c};
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 8, 96), // 아래는 + 버튼 자리
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), // 아래는 + 버튼 자리
       children: [
-        PeriodHeader(
-          title: '내역',
-          periods: periods,
-          index: periodIndex,
-          onChanged: onPeriodChanged,
-        ),
         Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 16),
-              RegretSummary(
-                label: '$which 후회한 지출',
-                total: regretTotal(data.entries, p),
-                percent: regretPercent(data.entries, data.categories, p),
+          padding: const EdgeInsets.only(left: 4),
+          child: PeriodHeader(
+            title: '내역',
+            periods: periods,
+            index: periodIndex,
+            onChanged: onPeriodChanged,
+          ),
+        ),
+        const SizedBox(height: 16),
+        RegretSummary(
+          label: '$which 후회한 지출',
+          total: regretTotal(data.entries, p),
+          percent: regretPercent(data.entries, data.categories, p),
+        ),
+        if (groups.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 12),
+            child: AppCard(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Text(
+                  '이 기간에 기록이 없어요',
+                  style: TextStyle(fontSize: 14, color: kSubText),
+                ),
               ),
-              if (groups.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 40),
-                  child: Center(
-                    child: Text(
-                      '이 기간에 기록이 없어요',
-                      style: TextStyle(fontSize: 14, color: kSubText),
-                    ),
-                  ),
-                ),
-              for (final MapEntry(key: day, value: entries)
-                  in groups.entries) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 24, bottom: 4),
-                  child: Text(
-                    dayLabel(day, today),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: kSubText,
-                    ),
-                  ),
-                ),
+            ),
+          ),
+        // 날짜 소제목은 회색 바탕에, 그날 기록은 흰 카드 하나에
+        for (final MapEntry(key: day, value: entries) in groups.entries) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 0, 8),
+            child: Text(
+              dayLabel(day, today),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: kSubText,
+              ),
+            ),
+          ),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+            child: Column(
+              children: [
                 for (final e in entries)
                   _EntryRow(
                     entry: e,
-                    category: e.type == EntryType.income
-                        ? '수입'
-                        : names[e.categoryId] ?? '',
+                    category: byId[e.categoryId], // 수입은 null
                     onTap: () => _edit(context, e),
                     onDelete: () => _delete(context, e),
                     onRegret: () =>
                         _setEntries(toggleRegret(data.entries, e.id)),
                   ),
               ],
-            ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
 }
 
-/// 기록 한 줄: 내용 / 작게 카테고리 · 오른쪽 금액 + 후회 버튼 + 휴지통 (장표 ①)
+/// 기록 한 줄: 아이콘 · 내용 / 작게 카테고리 · 오른쪽 금액 + 후회 버튼 + 휴지통 (장표 ①)
 class _EntryRow extends StatelessWidget {
   final Entry entry;
-  final String category;
+  final Category? category; // 수입은 null
   final VoidCallback onTap;
   final VoidCallback onDelete;
   final VoidCallback onRegret;
@@ -149,30 +152,35 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final income = entry.type == EntryType.income;
-    final memo = entry.memo;
+    final name = category?.name ?? '수입';
     return InkWell(
       key: ValueKey('entry_${entry.id}'),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
+            CategoryIcon(category),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    memo ?? category,
+                    entry.memo ?? name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 15, color: kText),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    category,
+                    name,
                     style: const TextStyle(fontSize: 12, color: kSubText),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${income ? '+' : '-'}${formatNumber(entry.amount)}원',
               style: TextStyle(
@@ -181,10 +189,10 @@ class _EntryRow extends StatelessWidget {
                 color: income ? kPrimary : kText,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 6),
             // 수입은 후회 불가 → 같은 너비만 비워서 금액 줄을 맞춘다
             income
-                ? const SizedBox(width: 60)
+                ? const SizedBox(width: 56)
                 : _RegretButton(
                     key: ValueKey('regret_${entry.id}'),
                     on: entry.regret,
@@ -221,11 +229,11 @@ class _RegretButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 60,
+          width: 56,
           height: 44, // 누르는 영역 최소 44 (6-1)
           child: Center(
             child: Container(
-              width: 58,
+              width: 54,
               height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
