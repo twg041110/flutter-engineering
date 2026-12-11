@@ -59,7 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 32, 20, 20),
+          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -89,11 +89,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           style: TextStyle(fontSize: 14, color: kSubText),
         ),
         const SizedBox(height: 28),
-        const Text('기준일', style: kLabelStyle),
-        const SizedBox(height: 8),
-        BaseDayDropdown(
-          value: _baseDay,
-          onChanged: (d) => setState(() => _baseDay = d),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('기준일', style: kLabelStyle),
+              const SizedBox(height: 8),
+              BaseDayDropdown(
+                value: _baseDay,
+                onChanged: (d) => setState(() => _baseDay = d),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -109,12 +116,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           style: TextStyle(fontSize: 14, color: kSubText),
         ),
         const SizedBox(height: 20),
-        for (var i = 0; i < _controllers.length; i++)
-          LimitField(
-            category: widget.data.categories[i],
-            controller: _controllers[i],
-            onChanged: (_) => setState(() {}),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            children: [
+              for (var i = 0; i < _controllers.length; i++)
+                LimitField(
+                  category: widget.data.categories[i],
+                  controller: _controllers[i],
+                  onChanged: (_) => setState(() {}),
+                ),
+            ],
           ),
+        ),
       ],
     );
   }

@@ -62,7 +62,7 @@ ThemeData appTheme() => ThemeData(
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: kPrimary,
-      disabledBackgroundColor: kLine,
+      disabledBackgroundColor: const Color(0xFFD5D8DC), // 회색 바탕 위에서도 보이게
       minimumSize: const Size.fromHeight(54),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),

@@ -123,101 +123,125 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 children: [
-                  _typeSwitch(),
-                  const SizedBox(height: 24),
-                  const Text('금액', style: kLabelStyle),
-                  TextField(
-                    key: const ValueKey('amount'),
-                    controller: _amount,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [_CommaFormatter()],
-                    onChanged: (_) => setState(() {}),
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      color: kText,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: '0원',
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: amountError ? kRedText : kPrimary,
-                        ),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: amountError ? kRedText : kPrimary,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (amountError)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Text(
-                        '1원 ~ 1억 원 사이로 입력해 주세요',
-                        style: TextStyle(fontSize: 12, color: kRedText),
-                      ),
-                    ),
-                  const SizedBox(height: 24),
-                  const Text('날짜', style: kLabelStyle),
-                  const SizedBox(height: 8),
-                  InkWell(
-                    onTap: _pickDate,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: kLine),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _dateLabel,
-                              style: const TextStyle(fontSize: 16),
+                  // 종류·금액 / 날짜·카테고리 / 내용을 각각 흰 카드에 (6-1 카드형)
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _typeSwitch(),
+                        const SizedBox(height: 24),
+                        const Text('금액', style: kLabelStyle),
+                        TextField(
+                          key: const ValueKey('amount'),
+                          controller: _amount,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [_CommaFormatter()],
+                          onChanged: (_) => setState(() {}),
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            color: kText,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: '0원',
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: amountError ? kRedText : kPrimary,
+                              ),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: amountError ? kRedText : kPrimary,
+                                width: 2,
+                              ),
                             ),
                           ),
-                          const Icon(
-                            Icons.calendar_today_outlined,
-                            size: 18,
-                            color: kSubText,
+                        ),
+                        if (amountError)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 6),
+                            child: Text(
+                              '1원 ~ 1억 원 사이로 입력해 주세요',
+                              style: TextStyle(fontSize: 12, color: kRedText),
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_type == EntryType.expense) ...[
-                    const SizedBox(height: 24),
-                    const Text('카테고리', style: kLabelStyle),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in _categories) _chip(c),
-                        _addChip(),
                       ],
                     ),
-                  ],
-                  const SizedBox(height: 24),
-                  const Text('내용 (선택)', style: kLabelStyle),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const ValueKey('memo'),
-                    controller: _memo,
-                    decoration: const InputDecoration(hintText: '예: 배달 치킨'),
+                  ),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('날짜', style: kLabelStyle),
+                        const SizedBox(height: 8),
+                        InkWell(
+                          onTap: _pickDate,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: kLine),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _dateLabel,
+                                    style: const TextStyle(fontSize: 16),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 18,
+                                  color: kSubText,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (_type == EntryType.expense) ...[
+                          const SizedBox(height: 24),
+                          const Text('카테고리', style: kLabelStyle),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final c in _categories) _chip(c),
+                              _addChip(),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('내용 (선택)', style: kLabelStyle),
+                        const SizedBox(height: 8),
+                        TextField(
+                          key: const ValueKey('memo'),
+                          controller: _memo,
+                          decoration: const InputDecoration(
+                            hintText: '예: 배달 치킨',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               child: FilledButton(
                 onPressed: _canSave ? _save : null,
                 child: const Text('저장'),
@@ -270,6 +294,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
   Widget _chip(Category c) {
     final selected = _categoryId == c.id;
+    final (icon, color) = CategoryIcon.of(c);
     return InkWell(
       onTap: () => setState(() => _categoryId = c.id),
       borderRadius: BorderRadius.circular(22),
@@ -283,25 +308,32 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         ),
         child: Center(
           widthFactor: 1, // 글자 너비만큼만 차지
-          child: Text.rich(
-            TextSpan(
-              text: c.name,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                color: selected ? Colors.white : kText,
-              ),
-              children: [
-                if (c.isFixed)
-                  TextSpan(
-                    text: ' 고정',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: selected ? Colors.white70 : kSubText,
-                    ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: selected ? Colors.white : color),
+              const SizedBox(width: 6),
+              Text.rich(
+                TextSpan(
+                  text: c.name,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? Colors.white : kText,
                   ),
-              ],
-            ),
+                  children: [
+                    if (c.isFixed)
+                      TextSpan(
+                        text: ' 고정',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: selected ? Colors.white70 : kSubText,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
