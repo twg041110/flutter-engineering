@@ -60,33 +60,50 @@ class _CategoryManageScreenState extends State<CategoryManageScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('카테고리 관리')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, 8),
+            padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
             child: Text(
               '직접 추가한 카테고리만 이름을 바꾸거나 지울 수 있어요.\n'
               '카테고리는 기록 추가 화면의 + 로 추가해요.',
               style: kLabelStyle,
             ),
           ),
-          for (final c in _categories) ...[
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              title: Text(
-                c.isFixed ? '${c.name}  ·  고정' : c.name,
-                style: const TextStyle(fontSize: 16, color: kText),
-              ),
-              trailing: canRename(c)
-                  ? const Icon(Icons.chevron_right, color: kSubText)
-                  : const Text('기본', style: kLabelStyle),
-              onTap: canRename(c) ? () => _edit(c) : null,
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < _categories.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 1,
+                      color: kLine,
+                      indent: 72,
+                      endIndent: 20,
+                    ),
+                  _tile(_categories[i]),
+                ],
+              ],
             ),
-            const Divider(height: 1, color: kLine, indent: 20, endIndent: 20),
-          ],
+          ),
         ],
       ),
     );
   }
+
+  Widget _tile(Category c) => ListTile(
+    contentPadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+    leading: CategoryIcon(c),
+    title: Text(
+      c.isFixed ? '${c.name}  ·  고정' : c.name,
+      style: const TextStyle(fontSize: 16, color: kText),
+    ),
+    trailing: canRename(c)
+        ? const Icon(Icons.chevron_right, color: kSubText)
+        : const Text('기본', style: kLabelStyle),
+    onTap: canRename(c) ? () => _edit(c) : null,
+  );
 }
 
 /// 이름 수정·삭제 창. 기록이 있으면 삭제 버튼이 꺼지고 이유를 보여 준다

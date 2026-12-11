@@ -105,73 +105,87 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     const chevron = Icon(Icons.chevron_right, color: kSubText);
     return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
         const Padding(
-          padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+          padding: EdgeInsets.fromLTRB(4, 16, 4, 8),
           child: Text('설정', style: kTitleStyle),
         ),
-        _section('가계부'),
-        _row(
-          '한 달이 시작되는 날',
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${data.baseDay}일',
-                style: const TextStyle(fontSize: 15, color: kSubText),
-              ),
-              chevron,
-            ],
+        ..._group('가계부', [
+          _row(
+            '한 달이 시작되는 날',
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${data.baseDay}일',
+                  style: const TextStyle(fontSize: 15, color: kSubText),
+                ),
+                chevron,
+              ],
+            ),
+            onTap: () => _pickBaseDay(context),
           ),
-          onTap: () => _pickBaseDay(context),
-        ),
-        _row(
-          '카테고리별 한도',
-          trailing: chevron,
-          onTap: () =>
-              _open(context, LimitsScreen(data: data, onChanged: onChanged)),
-        ),
-        _row(
-          '카테고리 관리',
-          trailing: chevron,
-          onTap: () => _open(
-            context,
-            CategoryManageScreen(data: data, onChanged: onChanged),
+          _row(
+            '카테고리별 한도',
+            trailing: chevron,
+            onTap: () =>
+                _open(context, LimitsScreen(data: data, onChanged: onChanged)),
           ),
-        ),
-        _section('데이터'),
-        _row('모든 데이터 지우기', color: kRedText, onTap: () => _reset(context)),
-        _section('앱 정보'),
-        _row(
-          '버전',
-          trailing: const Text(
-            '1.0.0',
-            style: TextStyle(fontSize: 15, color: kSubText),
+          _row(
+            '카테고리 관리',
+            trailing: chevron,
+            onTap: () => _open(
+              context,
+              CategoryManageScreen(data: data, onChanged: onChanged),
+            ),
           ),
-        ),
+        ]),
+        ..._group('데이터', [
+          _row('모든 데이터 지우기', color: kRedText, onTap: () => _reset(context)),
+        ]),
+        ..._group('앱 정보', [
+          _row(
+            '버전',
+            trailing: const Text(
+              '1.0.0',
+              style: TextStyle(fontSize: 15, color: kSubText),
+            ),
+          ),
+        ]),
       ],
     );
   }
 
-  Widget _section(String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
-    child: Text(title, style: kLabelStyle),
-  );
+  /// 작은 묶음 제목 + 줄들을 담은 흰 카드 (줄 사이는 가는 구분선)
+  List<Widget> _group(String title, List<Widget> rows) => [
+    Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+      child: Text(title, style: kLabelStyle),
+    ),
+    AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, color: kLine, indent: 20, endIndent: 20),
+            rows[i],
+          ],
+        ],
+      ),
+    ),
+  ];
 
   Widget _row(
     String title, {
     Widget? trailing,
     VoidCallback? onTap,
     Color color = kText,
-  }) => DecoratedBox(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: kLine)),
-    ),
-    child: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      title: Text(title, style: TextStyle(fontSize: 16, color: color)),
-      trailing: trailing,
-      onTap: onTap,
-    ),
+  }) => ListTile(
+    contentPadding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
+    title: Text(title, style: TextStyle(fontSize: 16, color: color)),
+    trailing: trailing,
+    onTap: onTap,
   );
 }

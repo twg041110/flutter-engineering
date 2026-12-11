@@ -145,6 +145,8 @@ class LimitField extends StatelessWidget {
         children: [
           Row(
             children: [
+              CategoryIcon(category),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text.rich(
                   TextSpan(

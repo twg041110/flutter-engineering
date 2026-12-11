@@ -58,16 +58,29 @@ class _LimitsScreenState extends State<LimitsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('카테고리별 한도')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
         children: [
-          Text('바꾼 한도는 ${_period.start.month}월부터 적용돼요', style: kLabelStyle),
-          const SizedBox(height: 12),
-          for (var i = 0; i < _controllers.length; i++)
-            LimitField(
-              category: _categories[i],
-              controller: _controllers[i],
-              onChanged: (text) => _changeLimit(i, text),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(
+              '바꾼 한도는 ${_period.start.month}월부터 적용돼요',
+              style: kLabelStyle,
             ),
+          ),
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Column(
+              children: [
+                for (var i = 0; i < _controllers.length; i++)
+                  LimitField(
+                    category: _categories[i],
+                    controller: _controllers[i],
+                    onChanged: (text) => _changeLimit(i, text),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
