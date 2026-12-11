@@ -16,6 +16,7 @@ const kFixedBar = Color(0xFFA9AEB4); // 고정비 막대
 const kPurple = Color(0xFF6E4BB8); // 후회 버튼·태그
 const kPurpleText = Color(0xFF5A3A9E); // 후회 글자
 const kPurpleTag = Color(0xFFECE6F6); // 후회 태그 배경
+const kPageBg = Color(0xFFF2F4F6); // 카드형 화면 바탕 (흰 카드가 떠 보이게)
 
 const kTitleStyle = TextStyle(
   fontSize: 24,
@@ -326,12 +327,14 @@ class RegretSummary extends StatelessWidget {
   final String label; // '이번 달 후회한 지출' / '10월 후회한 지출'
   final int total;
   final int percent;
+  final Color color; // 박스 배경. 카드형 화면(홈)에서는 흰색
 
   const RegretSummary({
     super.key,
     required this.label,
     required this.total,
     required this.percent,
+    this.color = kBoxBg,
   });
 
   @override
@@ -340,8 +343,8 @@ class RegretSummary extends StatelessWidget {
       width: double.infinity, // 장표처럼 가로로 꽉 차게
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: kBoxBg,
-        borderRadius: BorderRadius.circular(14),
+        color: color,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,6 +384,40 @@ class RegretSummary extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// 카테고리 아이콘: 색 동그라미 안 아이콘. 고정비는 회색, 직접 추가한 카테고리는 공통 아이콘
+class CategoryIcon extends StatelessWidget {
+  final Category category;
+  const CategoryIcon(this.category, {super.key});
+
+  static const _icons = {
+    'food': (Icons.restaurant, Color(0xFFF08C2E)),
+    'cafe': (Icons.local_cafe, Color(0xFFA0703C)),
+    'transport': (Icons.directions_bus, Color(0xFF22A06B)),
+    'shopping': (Icons.shopping_bag, Color(0xFFD6457A)),
+    'hobby': (Icons.sports_esports, Color(0xFF1A9FB0)),
+    'etc': (Icons.more_horiz, Color(0xFF8B95A1)),
+    'rent': (Icons.home, kFixedBar),
+    'phone': (Icons.smartphone, kFixedBar),
+    'subscription': (Icons.subscriptions, kFixedBar),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) =
+        _icons[category.id] ??
+        (Icons.label, category.isFixed ? kFixedBar : kPrimary);
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 20, color: color),
     );
   }
 }
