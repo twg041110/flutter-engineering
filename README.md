@@ -45,6 +45,13 @@ test/
 - 저장: `shared_preferences`에 전체 데이터를 JSON 문자열 하나로 저장
 - 계산은 화면과 분리한 함수로 만들고, 테스트를 먼저 쓴 뒤 구현
 
+## 발표 자료
+
+- 중간발표: [`docs/midterm`](docs/midterm) — 장표 1장(`slide.png`)과 대본
+- 기말발표: [`docs/final`](docs/final) — 장표 5장(`final_presentation.pptx`, 5장에 약 33초 시연 영상 포함)과 대본
+
+`docs/` 폴더는 앱 빌드에 들어가지 않아서, 클론해서 실행할 때 영향이 없습니다.
+
 ## AI와 함께 만든 방식
 
 [`CLAUDE.md`](CLAUDE.md)에 앱 범위, 계산 규칙, 작업 규칙(한 단계씩, 계산은 테스트부터, 완료는 실제 실행 결과로)을 적어 두고 Claude Code와 단계별로 진행했습니다.
